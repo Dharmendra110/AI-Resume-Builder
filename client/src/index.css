@@ -1,0 +1,113 @@
+/* src/index.css */
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", sans-serif;
+  /* --font-sans: "Latin Modern Roman", serif; */
+  /* --font-sans: "CMU Serif", serif; */
+  /* --font-sans: "Cormorant Garamond", serif; */
+  /* --font-sans: "EB Garamond", serif; */
+  /* --font-sans: "Libre Baskerville", serif; */
+
+  /* Option 1: Plus Jakarta Sans */
+  --font-jakarta: "Plus Jakarta Sans", sans-serif;
+
+  /* Option 2: Outfit */
+  --font-outfit: "Outfit", sans-serif;
+
+  /* Option 3: DM Sans */
+  --font-dmsans: "DM Sans", sans-serif;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Strip preview page container wrapper styles */
+  #resume-preview {
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    width: 210mm !important;
+  }
+
+  /* Strip spacing on template preview container */
+  .w-full.bg-white.rounded-lg.p-1.shadow-inner {
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: transparent !important;
+  }
+
+  /* Strip margins/paddings on centering flex containers in templates */
+  .flex.justify-center.bg-gray-200.py-5,
+  .flex.justify-center.bg-slate-100.py-5 {
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: block !important;
+  }
+
+  /* Reset the inner A4 sheet dimensions and paddings for print */
+  .flex.justify-center.bg-gray-200.py-5 > div,
+  .flex.justify-center.bg-slate-100.py-5 > div {
+    width: 210mm !important;
+    min-height: 297mm !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: #ffffff !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Typography and margin compression for A4 print fit */
+  .resume-container {
+    font-size: 13px !important;
+    line-height: 1.35 !important;
+  }
+
+  .resume-container h1 {
+    font-size: 22px !important;
+  }
+
+  .resume-container h2 {
+    font-size: 14px !important;
+    margin-bottom: 4px !important;
+  }
+
+  .resume-container .mb-4 {
+    margin-bottom: 8px !important;
+  }
+
+  .resume-container .mb-3 {
+    margin-bottom: 6px !important;
+  }
+
+  .resume-container .mb-2 {
+    margin-bottom: 4px !important;
+  }
+
+  .resume-container p,
+  .resume-container li,
+  .resume-container span,
+  .resume-container a {
+    font-size: 11.5px !important;
+  }
+
+  .resume-container ul {
+    margin-top: 2px !important;
+  }
+}
