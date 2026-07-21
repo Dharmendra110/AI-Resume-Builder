@@ -20,14 +20,12 @@ const TemplateOne = ({ data }) => {
     <div className="flex justify-center bg-gray-200 py-5">
       {/* A4 CONTAINER */}
       <div
-        className="bg-white shadow-lg text-gray-900 resume-container text-sm"
+        className="bg-white shadow-lg text-gray-900 resume-container text-md"
         style={{
           width: "210mm",
           minHeight: "297mm",
           padding: "10mm",
-          // paddingRight: "10mm",
-          // paddingTop: "0mm",
-          paddingBottom: "10mm",
+    
         }}
       >
         {/* HEADER */}
@@ -93,7 +91,7 @@ const TemplateOne = ({ data }) => {
 
                     <div className="flex justify-between">
                       <p>{edu.degree}</p>
-                      <p>{edu.cgpa || edu.percentage}</p>
+                      <p>{edu.cgpa? edu.cgpa: edu.percentage?edu.percentage>=10?`${edu.percentage}%`:edu.percentage:""}</p>
                     </div>
                   </div>
                 ),

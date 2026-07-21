@@ -14,7 +14,7 @@ const PreviewPage = () => {
   return (
     <div>
       {/* TOP BAR */}
-      <div className="flex justify-between items-center mb-4 bg-white p-3 rounded-xl shadow">
+      <div className="sticky top-2 m-2 flex justify-between items-center mb-4 bg-white p-4 rounded-xl shadow ">
         {/* MODE SWITCH BUTTONS */}
         <div className="flex gap-3">
           <Button

@@ -35,7 +35,7 @@ const BuilderPage = () => {
           <Skills />
         </div>
 
-        <div className="w-1/2 bg-gray-100 rounded-xl p-3 overflow-y-auto">
+        <div className="w-1/2 bg-gray-100 rounded-xl overflow-y-auto">
           <Preview />
         </div>
       </div>

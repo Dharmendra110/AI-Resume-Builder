@@ -33,14 +33,6 @@ const Navbar = () => {
         </h1>
       </div>
 
-    
-
-      {/* <Link
-        className="bg-gradient-to-r from-green-400 to-blue-500 text-white px-4 py-2 rounded-xl text-xl"
-        to="/templates"
-      >
-        Templates
-      </Link> */}
       <TemplatesPage/>
 
       <div className="flex gap-4">

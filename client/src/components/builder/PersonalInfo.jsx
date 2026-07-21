@@ -111,13 +111,13 @@ const PersonalInfo = () => {
         <div className="flex justify-between items-center mb-1">
           <label className="font-semibold text-md text-gray-500">PROFESSIONAL SUMMARY</label>
           <span className="text-md font-mono text-yellow-500">
-            {resumeData.personalInfo.summary?.length || 0}/300
+            {resumeData.personalInfo.summary?.length || 0}/600
           </span>
         </div>
         <textarea
           name="summary"
           value={resumeData.personalInfo.summary}
-          maxLength={300}
+          maxLength={600}
           onChange={handleChange}
           placeholder="Write a short summary about your professional journey..."
           className="w-full h-24 border border-gray-300 rounded-xl p-2.5 text-base outline-blue-500 bg-sky-50/30 resize-y"
