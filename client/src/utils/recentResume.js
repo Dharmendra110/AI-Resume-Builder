@@ -1,35 +1,138 @@
-const STORAGE_KEY = "recentResume";
+import {
+  STORAGE_KEYS,
+  getStorage,
+  setStorage,
+  removeStorage,
+} from "./storage.js";
 
-export const saveRecentResume = (resumeData, resumeType) => {
-  const payload = {
-    resumeData,
-    resumeType,
-    updatedAt: new Date().toISOString(),
+import {
+  createDefaultResume,
+} from "../constants/defaultResume.js";
+
+import {
+  normalizeResume,
+} from "./normalizeResume.js";
+
+import {
+  hasResumeContent,
+  isObject,
+} from "./resumeUtils.js";
+
+import {
+  toLegacyResume,
+} from "./legacyResume.js";
+
+// Export for existing components
+export { hasResumeContent };
+
+// Load saved draft
+export const loadResumeDraft = () => {
+  const saved = getStorage(
+    STORAGE_KEYS.RESUME_DRAFT
+  );
+
+  // New storage format
+  if (isObject(saved?.resume)) {
+    return {
+      resume: normalizeResume(saved.resume),
+
+      updatedAt: saved.updatedAt || null,
+    };
+  }
+
+  // Old storage format
+  const legacy = getStorage(
+    STORAGE_KEYS.LEGACY_RESUME
+  );
+
+  if (isObject(legacy?.resumeData)) {
+    return {
+      resume: normalizeResume(
+        legacy.resumeData,
+        {
+          resumeType: legacy.resumeType,
+          template: legacy.template,
+        }
+      ),
+
+      updatedAt: legacy.updatedAt || null,
+    };
+  }
+
+  // No saved resume
+  return {
+    resume: createDefaultResume(),
+
+    updatedAt: null,
   };
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
 };
 
-export const getRecentResume = () => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw);
-  } catch {
+// Save canonical resume
+export const saveResumeDraft = (resume) => {
+  const updatedAt = new Date().toISOString();
+
+  const success = setStorage(
+    STORAGE_KEYS.RESUME_DRAFT,
+    {
+      resume,
+      updatedAt,
+    }
+  );
+
+  if (!success) {
     return null;
   }
+
+  return updatedAt;
 };
 
-export const hasResumeContent = (resumeData) => {
-  const { fullName, email, summary } = resumeData?.personalInfo ?? {};
-  return Boolean(
-    fullName?.trim() || email?.trim() || summary?.trim()
+// Remove old storage after successful migration
+export const removeLegacyDraft = () => {
+  return removeStorage(
+    STORAGE_KEYS.LEGACY_RESUME
   );
 };
 
+// Clear saved resume
+export const clearResumeDraft = () => {
+  const newRemoved = removeStorage(
+    STORAGE_KEYS.RESUME_DRAFT
+  );
+
+  const oldRemoved = removeStorage(
+    STORAGE_KEYS.LEGACY_RESUME
+  );
+
+  return newRemoved && oldRemoved;
+};
+
+// Compatibility for existing dashboard
+export const getRecentResume = () => {
+  const draft = loadResumeDraft();
+
+  if (!hasResumeContent(draft.resume)) {
+    return null;
+  }
+
+  return {
+    resumeData: toLegacyResume(draft.resume),
+
+    resumeType: draft.resume.resumeType,
+
+    updatedAt: draft.updatedAt,
+  };
+};
+
+// Format updated date
 export const formatUpdatedAt = (isoDate) => {
   if (!isoDate) return "";
+
   const date = new Date(isoDate);
-  if (isNaN(date.getTime())) return "";
+
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
+
   return date.toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",

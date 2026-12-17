@@ -1,21 +1,31 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.jsx'
+import { StrictMode } from "react";
+
+import { createRoot } from "react-dom/client";
+
 import { BrowserRouter } from "react-router";
-import  ResumeProvider  from './context/ResumeContext.jsx';
-import TemplateProvider  from './context/TemplateContext.jsx';
 
+import ErrorBoundary from "./components/common/ErrorBoundary.jsx";
 
+import AuthProvider from "./context/AuthProvider.jsx";
 
-createRoot(document.getElementById('root')).render(
+import AccountResumeProvider from "./context/AccountResumeProvider.jsx";
+
+import App from "./App.jsx";
+
+import "./index.css";
+import "./styles/print.css";
+import "./styles/workspace.css";
+
+createRoot(document.getElementById("root")).render(
   <StrictMode>
-<BrowserRouter>
-<ResumeProvider>
-  <TemplateProvider>
-    <App />
-</TemplateProvider>
-</ResumeProvider>
-</BrowserRouter>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <AuthProvider>
+          <AccountResumeProvider>
+            <App />
+          </AccountResumeProvider>
+        </AuthProvider>
+      </BrowserRouter>
+    </ErrorBoundary>
   </StrictMode>,
-)
+);

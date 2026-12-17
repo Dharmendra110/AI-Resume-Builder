@@ -1,0 +1,125 @@
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+
+  html,
+  body {
+    width: 210mm !important;
+
+    min-width: 0 !important;
+    min-height: 0 !important;
+
+    height: auto !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    background: white !important;
+
+    overflow: visible !important;
+
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .resume-pages {
+    display: block !important;
+
+    width: 210mm !important;
+
+    height: auto !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    overflow: visible !important;
+
+    transform: none !important;
+  }
+
+  .resume-pages > .resume-page {
+    position: relative !important;
+
+    display: block !important;
+
+    width: 210mm !important;
+
+    height: 297mm !important;
+
+    min-height: 297mm !important;
+    max-height: 297mm !important;
+
+    box-sizing: border-box !important;
+
+    margin: 0 !important;
+
+    padding:
+      var(--resume-page-margin) !important;
+
+    border: 0 !important;
+
+    border-radius: 0 !important;
+
+    box-shadow: none !important;
+
+    transform: none !important;
+
+    overflow: visible !important;
+
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .resume-pages
+  > .resume-page:not(:last-child) {
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .resume-pages
+  > .resume-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .resume-page {
+    font-family:
+      var(--resume-font-family);
+
+    font-size:
+      var(--resume-font-size);
+
+    line-height:
+      var(--resume-line-height);
+
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .resume-template-content {
+    display: flow-root;
+  }
+
+  .resume-section-title,
+  .resume-entry-heading {
+    break-after: avoid;
+  }
+
+  .resume-document p,
+  .resume-document li {
+    orphans: 2;
+    widows: 2;
+  }
+
+  .resume-link {
+    text-decoration: underline;
+  }
+
+  .resume-measurement-root,
+  .no-print {
+    display: none !important;
+  }
+}

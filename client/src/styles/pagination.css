@@ -1,0 +1,87 @@
+/* ======================================
+   OFF-SCREEN MEASUREMENT
+====================================== */
+
+.resume-measurement-root {
+  position: fixed;
+
+  top: 0;
+  left: -100000px;
+
+  width: 210mm;
+
+  visibility: hidden;
+
+  pointer-events: none;
+}
+
+
+/* ======================================
+   PAGINATED DOCUMENT
+====================================== */
+
+.resume-pages {
+  display: block;
+
+  width: 210mm;
+
+  margin: 0;
+  padding: 0;
+}
+
+
+/* ======================================
+   PHYSICAL A4 PAGE
+====================================== */
+
+.resume-document.resume-page {
+  position: relative;
+
+  display: block;
+
+  width: 210mm;
+
+  height: 297mm;
+  min-height: 297mm;
+  max-height: 297mm;
+
+  box-sizing: border-box;
+
+  margin: 0;
+
+  padding: var(--resume-page-margin);
+
+  background: #ffffff;
+
+  overflow: visible;
+}
+
+.resume-page .resume-template-content {
+  display: flow-root;
+  min-width: 0;
+}
+
+.resume-page
+.resume-template-content
+> * + * {
+  margin-top:
+    var(--resume-section-spacing);
+}
+
+
+/* ======================================
+   SCREEN-ONLY VISUAL SEPARATION
+====================================== */
+
+@media screen {
+  .resume-pages
+  > .resume-page
+  + .resume-page {
+    margin-top: 20px;
+  }
+
+  .resume-pages > .resume-page {
+    box-shadow:
+      0 2px 8px rgb(15 23 42 / 12%);
+  }
+}

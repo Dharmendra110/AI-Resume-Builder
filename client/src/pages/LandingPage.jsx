@@ -1,47 +1,49 @@
-// import React from "react";
-import { Link } from "react-router";
-import {
-  ArrowRight,
-  Sparkles,
-  TrendingUp,
-  ShieldCheck,
-  Check,
-} from "lucide-react";
+import Navbar from "../components/layout/Navbar.jsx";
+import Footer from "../components/layout/Footer.jsx";
+
+import HeroSection from "../components/landing/HeroSection.jsx";
+
+import FeaturesSection from "../components/landing/FeaturesSection.jsx";
+
+import TemplatesSection from "../components/landing/TemplatesSection.jsx";
+
+import HowItWorks from "../components/landing/HowItWorks.jsx";
+
+import FAQSection from "../components/landing/FAQSection.jsx";
+
+import CTASection from "../components/landing/CTASection.jsx";
 
 const LandingPage = () => {
   return (
-    <div className="min-h-screen bg-sky-100 flex justify-center items-center ">
-      <div className=" bg-white w-3xl space-y-6 pl-5 pr-5 pb-10 rounded-2xl">
-        <div className=" grid justify-center text-center space-y-5 items-center">
-          <h1 className="text-5xl sm:text-6xl font-extrabold text-gray-900">
-            Build a Resume <br />
-            <span className="text-blue-600 ">That Gets Read.</span>
-          </h1>
+    <div className="min-h-dvh bg-white">
 
-          <h1 className="text-lg text-gray-500 leading-relaxed">
-            Premium design, AI-powered writing insights, and ATS-optimized
-            layouts to help you land your dream job faster.
-          </h1>
-        </div>
-        <div className="flex justify-center sm:flex-row gap-4 pt-4">
-          <Link
-            to="/homepage"
-            className="flex items-center justify-center gap-2 bg-[#0f1b34] text-white px-8 py-4 rounded-2xl font-semibold tracking-wider hover:bg-[#16244a] transition hover:scale-[1.02] shadow-md hover:shadow-lg duration-200"
-          >
-            START BUILDING
-            <ArrowRight className="w-5 h-5" />
-          </Link>
-        </div>
+      <a
+        href="#main-content"
+        className="sr-only z-60 rounded-lg bg-indigo-600 px-4 py-3 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+      >
+        Skip to main content
+      </a>
 
-        <div className="flex justify-around  gap-6 pt-6 text-sm text-gray-400 font-medium">
-          <span className="flex items-center gap-1.5">
-            <Check className="w-4 h-4 text-green-500" /> Free ATS Check
-          </span>
-          <span className="flex items-center gap-1.5">
-            <Check className="w-4 h-4 text-green-500" /> Export PDF A4
-          </span>
-        </div>
-      </div>
+      <Navbar />
+
+      <main id="main-content">
+
+        <HeroSection />
+
+        <FeaturesSection />
+
+        <TemplatesSection />
+
+        <HowItWorks />
+
+        <FAQSection />
+
+        <CTASection />
+
+      </main>
+
+      <Footer />
+
     </div>
   );
 };

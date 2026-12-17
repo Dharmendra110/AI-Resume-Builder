@@ -1,113 +1,114 @@
-/* src/index.css */
 @import "tailwindcss";
 
+/* Application design tokens */
+
 @theme {
-  --font-sans: "Inter", sans-serif;
-  /* --font-sans: "Latin Modern Roman", serif; */
-  /* --font-sans: "CMU Serif", serif; */
-  /* --font-sans: "Cormorant Garamond", serif; */
-  /* --font-sans: "EB Garamond", serif; */
-  /* --font-sans: "Libre Baskerville", serif; */
-
-  /* Option 1: Plus Jakarta Sans */
+  --font-sans: "Inter", Arial, sans-serif;
   --font-jakarta: "Plus Jakarta Sans", sans-serif;
-
-  /* Option 2: Outfit */
   --font-outfit: "Outfit", sans-serif;
-
-  /* Option 3: DM Sans */
   --font-dmsans: "DM Sans", sans-serif;
+
+  --color-primary: #4f46e5;
+  --color-primary-hover: #4338ca;
+  --color-primary-light: #eef2ff;
+
+  --color-accent: #7c3aed;
+
+  --color-background: #f8fafc;
+  --color-surface: #ffffff;
+
+  --color-heading: #0f172a;
+  --color-muted: #64748b;
+  --color-border: #e2e8f0;
+
+  --color-success: #16a34a;
+  --color-danger: #dc2626;
+  --color-warning: #d97706;
 }
 
-@media print {
-  @page {
-    size: A4;
-    margin: 0;
+/* Global application styles */
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 72px;
   }
 
-  html,
   body {
-    margin: 0 !important;
-    padding: 0 !important;
-    background: #ffffff !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    font-family: var(--font-sans);
+    background-color: var(--color-background);
+    color: var(--color-heading);
   }
 
-  /* Strip preview page container wrapper styles */
-  #resume-preview {
-    background: transparent !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    border: none !important;
-    box-shadow: none !important;
-    width: 210mm !important;
+  #root {
+    min-height: 100vh;
   }
 
-  /* Strip spacing on template preview container */
-  .w-full.bg-white.rounded-lg.p-1.shadow-inner {
-    padding: 0 !important;
-    box-shadow: none !important;
-    border: none !important;
-    background: transparent !important;
+  button:not(:disabled) {
+    cursor: pointer;
   }
 
-  /* Strip margins/paddings on centering flex containers in templates */
-  .flex.justify-center.bg-gray-200.py-5,
-  .flex.justify-center.bg-slate-100.py-5 {
-    background: transparent !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    display: block !important;
+  button:disabled {
+    cursor: not-allowed;
   }
 
-  /* Reset the inner A4 sheet dimensions and paddings for print */
-  .flex.justify-center.bg-gray-200.py-5 > div,
-  .flex.justify-center.bg-slate-100.py-5 > div {
-    width: 210mm !important;
-    min-height: 297mm !important;
-    margin: 0 !important;
-    box-shadow: none !important;
-    border: none !important;
-    background: #ffffff !important;
-    box-sizing: border-box !important;
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
   }
 
-  /* Typography and margin compression for A4 print fit */
-  .resume-container {
-    font-size: 15px !important;
-    line-height: 1.45 !important;
+  ::selection {
+    background-color: var(--color-primary-light);
+    color: var(--color-primary);
   }
+}
 
-  .resume-container h1 {
-    font-size: 26px !important;
-  }
+/* Accessibility */
 
-  .resume-container h2 {
-    font-size: 16px !important;
-    margin-bottom: 6px !important;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
+}
 
-  .resume-container .mb-4 {
-    margin-bottom: 8px !important;
-  }
+/* Existing resume compatibility styles */
 
-  .resume-container .mb-3 {
-    margin-bottom: 6px !important;
-  }
+.resume-template-root {
+  width: 210mm;
+}
 
-  .resume-container .mb-2 {
-    margin-bottom: 4px !important;
-  }
+.resume-print-document {
+  width: 210mm;
+  min-height: 297mm;
+  background: white;
+  box-sizing: border-box;
+}
 
-  .resume-container p,
-  .resume-container li,
-  .resume-container span,
-  .resume-container a {
-    font-size: 13px !important;
-  }
+.resume-print-document .resume-container {
+  box-sizing: border-box;
+  box-shadow: none;
+}
 
-  .resume-container ul {
-    margin-top: 2px !important;
-  }
+/* Scrollable application panels */
+
+.builder-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.builder-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.builder-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+
+.builder-scroll::-webkit-scrollbar-track {
+  background: transparent;
 }

@@ -1,0 +1,25 @@
+{
+  "name": "ai-resume-builder",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A full-stack resume builder that combines a React + Vite frontend with an Express backend and Google Gemini AI integration. Users can build, preview, and generate ATS-optimized resume content using AI assistance.",
+  "main": "index.js",
+  "scripts": {
+    "audit:imports": "node scripts/check-imports.mjs",
+    "audit:dependencies": "node scripts/audit-dependencies.mjs",
+    "quality": "node scripts/quality-check.mjs",
+    "quality:full": "node scripts/quality-check.mjs --e2e",
+    "smoke": "node scripts/smoke-test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git@github-personal:Dharmendra110/AI-Resume-Builder.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@babel/parser": "^8.1.8"
+  }
+}

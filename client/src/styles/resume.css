@@ -1,0 +1,280 @@
+/* ======================================
+   BASE RESUME DOCUMENT
+====================================== */
+
+.resume-document {
+  --resume-font-family: Arial, sans-serif;
+  --resume-font-size: 10.5pt;
+  --resume-accent: #111827;
+  --resume-line-height: 1.4;
+  --resume-section-spacing: 10pt;
+  --resume-page-margin: 12mm;
+
+  display: block;
+
+  width: 210mm;
+  min-height: 297mm;
+
+  box-sizing: border-box;
+
+  margin: 0;
+  padding: var(--resume-page-margin);
+
+  background: #ffffff;
+  color: #111827;
+
+  font-family: var(--resume-font-family);
+  font-size: var(--resume-font-size);
+  line-height: var(--resume-line-height);
+
+  overflow-wrap: anywhere;
+  word-break: normal;
+
+  text-align: left;
+}
+
+.resume-document *,
+.resume-document *::before,
+.resume-document *::after {
+  box-sizing: border-box;
+}
+
+.resume-document h1,
+.resume-document h2,
+.resume-document h3,
+.resume-document p,
+.resume-document ul {
+  margin: 0;
+}
+
+.resume-document strong {
+  font-weight: 600;
+}
+
+.resume-template-content {
+  display: flow-root;
+  min-width: 0;
+}
+
+.resume-template-content > * + * {
+  margin-top: var(--resume-section-spacing);
+}
+
+/* ======================================
+   PERSONAL INFORMATION
+====================================== */
+
+.resume-personal-info {
+  margin-bottom: 0;
+  break-inside: avoid;
+}
+
+.resume-name {
+  font-size: 2em;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.015em;
+  overflow-wrap: anywhere;
+}
+
+.resume-job-title {
+  margin-top: 3pt !important;
+  font-size: 1.15em;
+  font-weight: 600;
+  color: var(--resume-accent);
+}
+
+.resume-contact {
+  margin-top: 4pt !important;
+  font-size: 0.9em;
+}
+
+.resume-profile-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2pt 8pt;
+
+  margin-top: 3pt;
+
+  font-size: 0.85em;
+}
+
+/* ======================================
+   SECTION STRUCTURE
+====================================== */
+
+.resume-section {
+  display: block;
+  min-width: 0;
+  margin-top: 0;
+}
+
+.resume-section-title {
+  padding-bottom: 2pt;
+
+  border-bottom: 0.75pt solid var(--resume-accent);
+
+  color: var(--resume-accent);
+
+  font-size: 1.1em;
+  font-weight: 700;
+
+  text-transform: uppercase;
+  letter-spacing: 0.035em;
+
+  break-after: avoid;
+}
+
+.resume-section-content {
+  display: flow-root;
+  min-width: 0;
+  margin-top: 4pt;
+}
+
+.resume-paragraph {
+  white-space: pre-wrap;
+  orphans: 2;
+  widows: 2;
+}
+
+/* ======================================
+   RESUME ENTRIES
+====================================== */
+
+.resume-entry {
+  display: flow-root;
+  min-width: 0;
+  margin-bottom: 6pt;
+}
+
+.resume-entry:last-child {
+  margin-bottom: 0;
+}
+
+.resume-entry-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 4pt 12pt;
+
+  break-after: avoid;
+}
+
+.resume-entry-identity {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.resume-entry-title {
+  font-size: 1em;
+  font-weight: 700;
+  line-height: 1.35;
+  break-after: avoid;
+}
+
+.resume-entry-subtitle {
+  font-weight: 500;
+  color: #374151;
+}
+
+.resume-entry-date {
+  flex: 0 1 auto;
+  max-width: 100%;
+
+  font-size: 0.86em;
+  color: #374151;
+}
+
+.resume-entry-meta,
+.resume-meta {
+  font-size: 0.9em;
+  color: #374151;
+}
+
+.resume-entry-meta {
+  margin-top: 2pt !important;
+}
+
+.resume-entry-content {
+  display: flow-root;
+  min-width: 0;
+  margin-top: 3pt;
+}
+
+/* ======================================
+   BULLET POINTS
+====================================== */
+
+.resume-bullet-list {
+  display: block;
+
+  list-style-type: disc;
+  list-style-position: outside;
+
+  padding-left: 14pt;
+  margin-top: 2pt !important;
+}
+
+.resume-bullet-list li {
+  padding-left: 1pt;
+  margin-bottom: 2pt;
+
+  orphans: 2;
+  widows: 2;
+}
+
+.resume-bullet-list li:last-child {
+  margin-bottom: 0;
+}
+
+/* ======================================
+   PROFILE AND PROJECT LINKS
+====================================== */
+
+.resume-link {
+  color: var(--resume-accent);
+
+  text-decoration: underline;
+  text-underline-offset: 2px;
+
+  overflow-wrap: anywhere;
+}
+
+.resume-entry-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2pt 10pt;
+
+  margin-top: 2pt;
+  margin-bottom: 2pt;
+
+  font-size: 0.85em;
+}
+
+.resume-entry-links > *,
+.resume-profile-links > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* ======================================
+   PROJECT TECHNOLOGIES AND SKILLS
+====================================== */
+
+.resume-technologies {
+  font-size: 0.92em;
+}
+
+.resume-skill-groups {
+  display: flow-root;
+}
+
+.resume-skill-group {
+  margin-bottom: 3pt !important;
+}
+
+.resume-skill-group:last-child {
+  margin-bottom: 0 !important;
+}

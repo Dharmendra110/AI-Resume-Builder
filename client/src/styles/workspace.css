@@ -1,0 +1,29 @@
+/* Builder application shell */
+
+.builder-workspace {
+  min-width: 0;
+}
+
+/* Prevent icons from shrinking */
+
+@media screen {
+  .builder-workspace button svg {
+    flex-shrink: 0;
+  }
+}
+
+/* Short-screen layout */
+
+@media screen and (max-height: 540px) {
+  .builder-workspace {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .builder-workspace > main {
+    flex: none;
+    height: 480px;
+    min-height: 480px;
+  }
+}

@@ -1,21 +1,56 @@
 {
-  "name": "resume-builder-backend",
+  "name": "ai-resume-builder-backend",
   "version": "1.0.0",
   "type": "module",
-  "main": "server.js",
+  "private": true,
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js"
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test tests/app.test.js tests/models.test.js",
+    "test:validation": "node --test tests/validation.test.js",
+    "test:db": "node --test tests/database.integration.test.js",
+    "test:auth": "node --test tests/auth-resume.integration.test.js",
+    "test:ai": "node --test tests/ai-core.test.js tests/ai.integration.test.js",
+    "test:ai-db": "node --test tests/ai-quota.integration.test.js",
+    "test:prompts": "node --test tests/ai-prompts.test.js",
+    "test:ats": "node --test tests/ats-engine.test.js",
+    "test:ats-db": "node --test tests/ats.integration.test.js",
+    "test:all": "node --test --test-concurrency=1 \"tests/*.test.js\"",
+    "db:indexes": "node src/scripts/createIndexes.js",
+    "db:seed": "node src/seeds/seed.js",
+    "test:ai-review": "node --test tests/ai-suggestion-regression.test.js",
+    "test:ats-regression": "node --test tests/ats-regression.test.js",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "eslint . --fix",
+    "test:security": "node --test tests/security-regression.test.js",
+    "test:e2e:isolated": "node src/scripts/runE2E.js",
+    "test:ai-fallback": "node --test tests/ai-fallback.test.js"
   },
   "dependencies": {
-    "@google/generative-ai": "^0.24.1",
-    "cors": "^2.8.5",
-    "dotenv": "^16.4.5",
-    "express": "^4.19.2"
+    "@google/genai": "^3.7.0",
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^16.6.1",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.2",
+    "morgan": "^1.12.1",
+    "zod": "^4.6.7"
   },
   "description": "",
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "globals": "^16.5.0",
+    "mongodb-memory-server": "^12.0.0",
+    "supertest": "^7.3.2"
   },
   "keywords": [],
   "author": "",

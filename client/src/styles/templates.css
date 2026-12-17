@@ -1,0 +1,284 @@
+/* ======================================
+   CLASSIC ATS TEMPLATE
+====================================== */
+
+.resume-classic .resume-personal-info {
+  text-align: center;
+  padding-bottom: 6pt;
+}
+
+.resume-classic .resume-name {
+  font-size: 2em;
+  font-weight: 700;
+}
+
+.resume-classic .resume-profile-links {
+  justify-content: center;
+}
+
+.resume-classic .resume-section-title {
+  border-bottom: 0.8pt solid var(--resume-accent);
+  letter-spacing: 0.035em;
+}
+
+.resume-classic .resume-entry-title {
+  font-weight: 700;
+}
+
+
+/* ======================================
+   MODERN TEMPLATE
+====================================== */
+
+.resume-modern .resume-personal-info {
+  text-align: left;
+  padding-left: 12pt;
+  border-left: 3pt solid var(--resume-accent);
+}
+
+.resume-modern .resume-name {
+  font-size: 2.15em;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.resume-modern .resume-profile-links {
+  justify-content: flex-start;
+}
+
+.resume-modern .resume-section-title {
+  border-bottom: 0.5pt solid #cbd5e1;
+  letter-spacing: 0.08em;
+}
+
+.resume-modern .resume-entry-subtitle {
+  color: #475569;
+}
+
+
+/* ======================================
+   MINIMAL TEMPLATE
+====================================== */
+
+.resume-minimal .resume-personal-info {
+  text-align: left;
+  padding-bottom: 4pt;
+}
+
+.resume-minimal .resume-name {
+  font-size: 2.2em;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+.resume-minimal .resume-job-title {
+  font-weight: 400;
+}
+
+.resume-minimal .resume-section-title {
+  padding-bottom: 0;
+  border-bottom: none;
+
+  font-size: 1.15em;
+  font-weight: 600;
+
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.resume-minimal .resume-entry-title {
+  font-weight: 600;
+}
+
+.resume-minimal .resume-entry-subtitle {
+  color: #475569;
+}
+
+.resume-minimal .resume-link {
+  text-underline-offset: 3px;
+}
+
+
+/* ======================================
+   DEVELOPER TEMPLATE
+====================================== */
+
+.resume-developer .resume-personal-info {
+  padding: 10pt 12pt;
+
+  background: color-mix(
+    in srgb,
+    var(--resume-accent) 6%,
+    white
+  );
+
+  border-left: 3pt solid var(--resume-accent);
+}
+
+.resume-developer .resume-name {
+  font-size: 2.05em;
+  font-weight: 700;
+}
+
+.resume-developer .resume-job-title {
+  font-weight: 600;
+}
+
+.resume-developer .resume-section-title {
+  border-bottom: 0.6pt solid var(--resume-accent);
+  letter-spacing: 0.05em;
+}
+
+.resume-developer .resume-profile-links,
+.resume-developer .resume-entry-links {
+  font-size: 0.85em;
+}
+
+.resume-developer .resume-technologies {
+  padding: 3pt 5pt;
+
+  background: color-mix(
+    in srgb,
+    var(--resume-accent) 5%,
+    white
+  );
+
+  border-radius: 2pt;
+
+  font-size: 0.9em;
+}
+
+.resume-developer .resume-skill-group strong {
+  color: var(--resume-accent);
+}
+
+.resume-developer
+[data-resume-section="projects"]
+.resume-entry-title {
+  color: var(--resume-accent);
+}
+
+
+/* ======================================
+   FRESHER TEMPLATE
+====================================== */
+
+.resume-fresher .resume-personal-info {
+  text-align: center;
+  padding-bottom: 10pt;
+
+  border-bottom: 1.5pt solid var(--resume-accent);
+}
+
+.resume-fresher .resume-name {
+  font-size: 2.05em;
+  font-weight: 700;
+}
+
+.resume-fresher .resume-profile-links {
+  justify-content: center;
+}
+
+.resume-fresher .resume-section-title {
+  padding: 3pt 6pt;
+
+  border-bottom: none;
+
+  border-left: 2pt solid var(--resume-accent);
+
+  background: color-mix(
+    in srgb,
+    var(--resume-accent) 7%,
+    white
+  );
+
+  font-weight: 700;
+  letter-spacing: 0.035em;
+}
+
+.resume-fresher .resume-entry-title {
+  font-weight: 600;
+}
+
+.resume-fresher
+[data-resume-section="education"]
+.resume-entry-meta {
+  font-weight: 500;
+}
+
+
+/* ======================================
+   EXECUTIVE TEMPLATE
+====================================== */
+
+.resume-executive .resume-personal-info {
+  padding: 15pt 12pt;
+  text-align: center;
+
+  /* Fixed dark background ensures readable white text,
+     regardless of the chosen accent color. */
+
+  background: #1e293b;
+
+  border-bottom: 3pt solid var(--resume-accent);
+
+  color: #ffffff;
+}
+
+.resume-executive .resume-name {
+  color: #ffffff;
+
+  font-size: 2.2em;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+}
+
+.resume-executive .resume-job-title {
+  color: #e2e8f0;
+  font-weight: 500;
+}
+
+.resume-executive .resume-contact,
+.resume-executive .resume-profile-links,
+.resume-executive .resume-personal-info .resume-link {
+  color: #f1f5f9;
+}
+
+.resume-executive .resume-profile-links {
+  justify-content: center;
+}
+
+.resume-executive .resume-section-title {
+  border-bottom: 1pt solid var(--resume-accent);
+
+  font-size: 1.15em;
+  font-weight: 700;
+
+  letter-spacing: 0.06em;
+}
+
+.resume-executive .resume-entry-title {
+  font-weight: 700;
+}
+
+.resume-executive .resume-entry-subtitle {
+  font-weight: 500;
+  color: #334155;
+}
+
+
+/* ======================================
+   TEMPLATE PRINT STYLES
+====================================== */
+
+@media print {
+  .resume-document {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .resume-executive .resume-personal-info {
+    background: #1e293b;
+    color: white;
+  }
+}

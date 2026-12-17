@@ -1,22 +1,71 @@
-const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8138";
+const configuredBase = import.meta.env?.VITE_API_URL;
 
-export const ENDPOINTS = {
-  ANALYZE: `${BASE_URL}/analyze`,
-  TEST_AI: `${BASE_URL}/test-ai`,
-  LIST_MODELS: `${BASE_URL}/list-models`,
+const defaultBase = import.meta.env?.PROD ? "/" : "http://localhost:8138";
 
+export const BASE_URL = (configuredBase ?? defaultBase).replace(/\/+$/, "");
 
-  // In Future
+export const API_BASE_URL = `${BASE_URL}/api/v1`;
+const API = API_BASE_URL;
 
-  // LOGIN: `${BASE_URL}/login`,
-  // REGISTER: `${BASE_URL}/register`,
+export const ENDPOINTS = Object.freeze({
+  // Health
 
-  // SAVE_RESUME: `${BASE_URL}/resume`,
-  // UPDATE_RESUME: `${BASE_URL}/resume/update`,
-  // DELETE_RESUME: `${BASE_URL}/resume/delete`,
+  HEALTH: `${API}/health`,
 
-  // ATS_SCORE: `${BASE_URL}/ats-score`,
-  // AI_SUGGESTIONS: `${BASE_URL}/ai-suggestions`,
-};
+  READY: `${API}/ready`,
 
+  // Authentication
 
+  REGISTER: `${API}/auth/register`,
+
+  LOGIN: `${API}/auth/login`,
+
+  REFRESH: `${API}/auth/refresh`,
+
+  LOGOUT: `${API}/auth/logout`,
+
+  ME: `${API}/auth/me`,
+
+  PROFILE: `${API}/auth/profile`,
+
+  // Resume APIs
+
+  RESUMES: `${API}/resumes`,
+
+  RESUME_BY_ID: (id) => `${API}/resumes/${encodeURIComponent(id)}`,
+
+  DUPLICATE_RESUME: (id) =>
+    `${API}/resumes/${encodeURIComponent(id)}/duplicate`,
+
+  FAVORITE_RESUME: (id) => `${API}/resumes/${encodeURIComponent(id)}/favorite`,
+
+  IMPORT_RESUMES: `${API}/resumes/import`,
+
+  // AI APIs
+
+  ANALYZE: `${API}/ai/analyze`,
+
+  IMPROVE_TEXT: `${API}/ai/improve-text`,
+
+  AI_TASKS: `${API}/ai/tasks`,
+
+  AI_PROVIDERS: `${API}/ai/providers`,
+
+  AI_QUOTA: `${API}/ai/quota`,
+
+  AI_HEALTH: `${API}/ai/health`,
+
+  TEST_AI: `${API}/ai/test`,
+
+  LIST_MODELS: `${API}/ai/models`,
+
+  // ATS APIs
+
+  ATS_ANALYZE: `${API}/ats/analyze`,
+
+  ATS_HISTORY: `${API}/ats/history`,
+
+  ATS_COMPARE: `${API}/ats/compare`,
+
+  ATS_BY_ID: (id) => `${API}/ats/${encodeURIComponent(id)}`,
+});

@@ -3,6 +3,8 @@
 
 # Environment files
 **/.env
+.env.*
+!.env.example
 
 # Build folders
 **/dist
@@ -13,6 +15,7 @@
 
 # OS files
 .DS_Store
+.idea/
 Thumbs.db
 
 # VS Code
