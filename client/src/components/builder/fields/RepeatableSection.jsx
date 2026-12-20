@@ -1,18 +1,14 @@
-import {
-  useState,
-} from "react";
+import { memo, useCallback, useState } from "react";
 
-import {
-  Plus,
-} from "lucide-react";
+import { Plus } from "lucide-react";
 
 import Button from "../../common/Button.jsx";
 import EmptyState from "../../common/EmptyState.jsx";
 import ConfirmDialog from "../../common/ConfirmDialog.jsx";
 
-import useSectionItems from "../../../hooks/useSectionItems.js";
+import useSectionRows from "../../../hooks/useSectionRows.js";
 
-import FormItemCard from "./FormItemCard.jsx";
+import RepeatableItemRow from "./RepeatableItemRow.jsx";
 
 const RepeatableSection = ({
   section,
@@ -23,63 +19,40 @@ const RepeatableSection = ({
   getSubtitle,
   renderItem,
 }) => {
-  const {
-    items,
-    limit,
-    canAdd,
-    add,
-    update,
-    remove,
-    moveUp,
-    moveDown,
-  } = useSectionItems(section);
-
-  const [deleteTarget, setDeleteTarget] =
-    useState(null);
-
-  const handleDelete = () => {
+  const { ids, limit, canAdd, add, remove, move } = useSectionRows(section);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const handleDelete = useCallback(() => {
     if (!deleteTarget) return;
-
-    remove(deleteTarget.id);
-
+    remove(deleteTarget);
     setDeleteTarget(null);
-  };
+  }, [deleteTarget, remove]);
 
   return (
     <div className="space-y-4">
-
-      {items.length === 0 ? (
+      {ids.length === 0 ? (
         <EmptyState
           icon={emptyIcon}
           title={emptyTitle}
           description={emptyDescription}
           actionLabel={`Add ${itemLabel}`}
           actionIcon={<Plus size={16} />}
-          onAction={() => add()}
+          onAction={add}
         />
       ) : (
         <>
-
-          {items.map((item, index) => (
-            <FormItemCard
-              key={item.id}
-              title={`${itemLabel} ${index + 1}`}
-              subtitle={getSubtitle?.(item)}
+          {ids.map((id, index) => (
+            <RepeatableItemRow
+              key={id}
+              id={id}
+              section={section}
               index={index}
-              total={items.length}
-              onMoveUp={() => moveUp(index)}
-              onMoveDown={() => moveDown(index)}
-              onRemove={() => setDeleteTarget(item)}
-            >
-
-              {renderItem(
-                item,
-
-                (changes) =>
-                  update(item.id, changes)
-              )}
-
-            </FormItemCard>
+              total={ids.length}
+              itemLabel={itemLabel}
+              getSubtitle={getSubtitle}
+              renderItem={renderItem}
+              move={move}
+              onDelete={setDeleteTarget}
+            />
           ))}
 
           <Button
@@ -88,16 +61,15 @@ const RepeatableSection = ({
             disabled={!canAdd}
             leftIcon={<Plus size={18} />}
             className="min-h-12 border-dashed border-indigo-300 text-indigo-600 hover:bg-indigo-50"
-            onClick={() => add()}
+            onClick={add}
           >
             Add Another {itemLabel}
           </Button>
-
         </>
       )}
 
       <p className="text-right text-xs text-slate-400">
-        {items.length}/{limit} entries
+        {ids.length}/{limit} entries
       </p>
 
       {deleteTarget && (
@@ -106,15 +78,12 @@ const RepeatableSection = ({
           title={`Delete ${itemLabel}?`}
           description="This entry will be removed from your current resume."
           confirmText="Delete Entry"
-          onClose={() =>
-            setDeleteTarget(null)
-          }
+          onClose={() => setDeleteTarget(null)}
           onConfirm={handleDelete}
         />
       )}
-
     </div>
   );
 };
 
-export default RepeatableSection;
+export default memo(RepeatableSection);

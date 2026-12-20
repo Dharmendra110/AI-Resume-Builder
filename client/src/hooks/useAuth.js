@@ -1,15 +1,39 @@
-import { useContext } from "react";
+import { useMemo } from "react";
 
-import AuthContext from "../context/authContext.js";
+import { useSelector } from "react-redux";
 
-const useAuth = () => {
-  const context = useContext(AuthContext);
+import useAuthActions from "./useAuthActions.js";
 
-  if (!context) {
-    throw new Error("useAuth must be used inside AuthProvider.");
-  }
+import {
+  selectAuthUser,
+  selectAuthStatus,
+  selectAuthError,
+  selectIsAuthenticated,
+  selectIsAuthLoading,
+} from "../features/auth/authSelectors.js";
 
-  return context;
-};
+export default function useAuth() {
+  const user = useSelector(selectAuthUser);
 
-export default useAuth;
+  const status = useSelector(selectAuthStatus);
+
+  const error = useSelector(selectAuthError);
+
+  const isAuthenticated = useSelector(selectIsAuthenticated);
+
+  const isLoading = useSelector(selectIsAuthLoading);
+
+  const actions = useAuthActions();
+
+  return useMemo(
+    () => ({
+      user,
+      status,
+      error,
+      isAuthenticated,
+      isLoading,
+      ...actions,
+    }),
+    [user, status, error, isAuthenticated, isLoading, actions],
+  );
+}

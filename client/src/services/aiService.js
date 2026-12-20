@@ -1,24 +1,11 @@
-import {
-  apiGet,
-  apiPost,
-} from "./api.js";
+import { apiGet, apiPost } from "./api.js";
 
-import {
-  ENDPOINTS,
-} from "./endpoint.js";
+import { ENDPOINTS } from "./endpoint.js";
 
+// Analyze resume
 
-// New detailed response contract.
-
-export async function analyzeResumeAPI(
-  payload,
-  options = {}
-) {
-  const response = await apiPost(
-    ENDPOINTS.ANALYZE,
-    payload,
-    options
-  );
+export async function analyzeResumeAPI(payload, options = {}) {
+  const response = await apiPost(ENDPOINTS.ANALYZE, payload, options);
 
   return {
     data: response.data,
@@ -26,73 +13,50 @@ export async function analyzeResumeAPI(
   };
 }
 
+// Backward compatibility
 
-// Preserve existing Phase 14 consumers.
-
-export async function generateAIResume(
-  payload,
-  options = {}
-) {
-  const result =
-    await analyzeResumeAPI(
-      payload,
-      options
-    );
+export async function generateAIResume(payload, options = {}) {
+  const result = await analyzeResumeAPI(payload, options);
 
   return result.data;
 }
 
-export async function getAIProvidersAPI(
-  options = {}
-) {
-  const response = await apiGet(
-    ENDPOINTS.AI_PROVIDERS,
-    options
-  );
+// Get available AI providers
+
+export async function getAIProvidersAPI(options = {}) {
+  const response = await apiGet(ENDPOINTS.AI_PROVIDERS, options);
 
   return response.data;
 }
 
-export async function getAIQuotaAPI(
-  options = {}
-) {
-  const response = await apiGet(
-    ENDPOINTS.AI_QUOTA,
-    options
-  );
+// Get daily AI usage quota
+
+export async function getAIQuotaAPI(options = {}) {
+  const response = await apiGet(ENDPOINTS.AI_QUOTA, options);
 
   return response.data;
 }
 
+// Admin-only model diagnostics
 
-// Admin-only diagnostics.
-
-export async function getModels(
-  options = {}
-) {
-  const response = await apiGet(
-    ENDPOINTS.LIST_MODELS,
-    options
-  );
+export async function getModels(options = {}) {
+  const response = await apiGet(ENDPOINTS.LIST_MODELS, options);
 
   return response.data;
 }
 
-export async function testAI(
-  options = {}
-) {
-  const response = await apiGet(
-    ENDPOINTS.AI_HEALTH,
-    options
-  );
+// AI health diagnostics
+
+export async function testAI(options = {}) {
+  const response = await apiGet(ENDPOINTS.AI_HEALTH, options);
 
   return response.data;
 }
+
+// Server health
 
 export async function getServerHealth() {
-  const response = await apiGet(
-    ENDPOINTS.HEALTH
-  );
+  const response = await apiGet(ENDPOINTS.HEALTH);
 
   return response.data;
 }

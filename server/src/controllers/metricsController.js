@@ -1,3 +1,5 @@
+import { getAIAttemptMetrics } from "../performance/aiMetrics.js";
+import { getRuntimeSnapshot } from "../performance/runtimeMonitor.js";
 import { aiEngine } from "../services/ai/aiService.js";
 
 export function getRuntimeMetrics(req, res) {
@@ -22,6 +24,10 @@ export function getRuntimeMetrics(req, res) {
       },
 
       ai: aiEngine.getHealth(),
+      performance: {
+        ...getRuntimeSnapshot(),
+        aiAttempts: getAIAttemptMetrics(),
+      },
     },
   });
 }

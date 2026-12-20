@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { ShieldCheck } from "lucide-react";
 
 import { getScorePresentation } from "../../utils/atsUtils.js";
@@ -105,4 +106,4 @@ const ATSScoreCard = ({ analysis, currentRevision }) => {
   );
 };
 
-export default ATSScoreCard;
+export default memo(ATSScoreCard);

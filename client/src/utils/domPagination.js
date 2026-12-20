@@ -1,4 +1,5 @@
 import { PRINT_CONFIG } from "../constants/print.js";
+import { runPaginationSteps } from "./paginationScheduler.js";
 
 // ========================================
 // CREATE AN EMPTY A4 PAGE
@@ -29,37 +30,41 @@ function createPage(source, stage) {
 // CHECK AVAILABLE PAGE SPACE
 // ========================================
 
-export function isPageFitting(page) {
-  const content = page.querySelector(".resume-template-content");
+function measurePageGeometry(page) {
+  const styles = page.ownerDocument.defaultView.getComputedStyle(page);
+  return page.clientHeight - (parseFloat(styles.paddingBottom) || 0);
+}
 
-  if (!content || page.clientHeight <= 0 || content.offsetParent !== page) {
+function checkContentFit(page, content, availableBottom) {
+  if (!content || availableBottom <= 0 || content.offsetParent !== page) {
     return false;
   }
 
-  const win = page.ownerDocument.defaultView;
-
-  const styles = win.getComputedStyle(page);
-
-  const paddingBottom = parseFloat(styles.paddingBottom) || 0;
-
-  const availableBottom = page.clientHeight - paddingBottom;
-
-  const contentBottom = content.offsetTop + content.offsetHeight;
-
   const tolerance = PRINT_CONFIG.measurementTolerancePx;
+  return (
+    content.offsetTop + content.offsetHeight <= availableBottom - tolerance &&
+    content.scrollWidth <= content.clientWidth + tolerance &&
+    content.scrollHeight <= content.clientHeight + tolerance
+  );
+}
 
-  // Check actual page bottom boundary
-  const fitsVertically = contentBottom <= availableBottom - tolerance;
+// Always use fresh geometry for independent preview/print validation.
+export function isPageFitting(page) {
+  return checkContentFit(
+    page,
+    page.querySelector(".resume-template-content"),
+    measurePageGeometry(page),
+  );
+}
 
-  // Check horizontal content overflow
-  const fitsHorizontally =
-    content.scrollWidth <= content.clientWidth + tolerance;
-
-  // Check internal vertical content overflow
-  const fitsContentVertically =
-    content.scrollHeight <= content.clientHeight + tolerance;
-
-  return fitsVertically && fitsHorizontally && fitsContentVertically;
+// Fixed A4 page and padding cannot change during one pagination generation.
+function isCurrentPageFitting(current) {
+  current.availableBottom ??= measurePageGeometry(current.page);
+  return checkContentFit(
+    current.page,
+    current.content,
+    current.availableBottom,
+  );
 }
 
 // ========================================
@@ -177,7 +182,7 @@ function tryPlace(current, block, node = block.node) {
 
   target.appendChild(clone);
 
-  if (isPageFitting(current.page)) {
+  if (isCurrentPageFitting(current)) {
     return true;
   }
 
@@ -217,9 +222,7 @@ function getTextNodes(root) {
 // FIND TEXT POSITION
 // ========================================
 
-function getTextPosition(root, offset) {
-  const nodes = getTextNodes(root);
-
+function getTextPosition(nodes, offset) {
   let remaining = offset;
 
   for (const node of nodes) {
@@ -266,7 +269,7 @@ function removeEmptyElements(root) {
 // SPLIT HTML WITHOUT LOSING TEXT
 // ========================================
 
-export function splitNodeAt(root, offset) {
+export function splitNodeAt(root, offset, nodes = getTextNodes(root)) {
   const text = root.textContent ?? "";
 
   if (offset <= 0 || offset >= text.length) {
@@ -275,7 +278,7 @@ export function splitNodeAt(root, offset) {
 
   const doc = root.ownerDocument;
 
-  const position = getTextPosition(root, offset);
+  const position = getTextPosition(nodes, offset);
 
   // First fragment
 
@@ -400,11 +403,7 @@ function getProtectedTextRanges(root) {
   }));
 }
 
-function filterSplitPositions(positions, root) {
-  const minimum = getMinimumSplitOffset(root);
-
-  const protectedRanges = getProtectedTextRanges(root);
-
+function filterSplitPositions(positions, root, minimum, protectedRanges) {
   return positions.filter((offset) => {
     if (offset < minimum || offset >= root.textContent.length) {
       return false;
@@ -480,7 +479,7 @@ function canFitFragment(current, block, fragment) {
 
   target.appendChild(clone);
 
-  const fits = isPageFitting(current.page);
+  const fits = isCurrentPageFitting(current);
 
   clone.remove();
 
@@ -495,7 +494,7 @@ function canFitFragment(current, block, fragment) {
 // FIND THE LARGEST FITTING FRAGMENT
 // ========================================
 
-function findFittingBreak(current, block, positions) {
+function* findFittingBreak(current, block, positions, nodes) {
   let left = 0;
 
   let right = positions.length - 1;
@@ -507,7 +506,7 @@ function findFittingBreak(current, block, positions) {
 
     const offset = positions[middle];
 
-    const fragments = splitNodeAt(block.node, offset);
+    const fragments = splitNodeAt(block.node, offset, nodes);
 
     if (canFitFragment(current, block, fragments.first)) {
       best = fragments;
@@ -516,6 +515,7 @@ function findFittingBreak(current, block, positions) {
     } else {
       right = middle - 1;
     }
+    yield;
   }
 
   return best;
@@ -525,7 +525,7 @@ function findFittingBreak(current, block, positions) {
 // SPLIT AN OVERSIZED BLOCK
 // ========================================
 
-function splitOversizedBlock(current, block) {
+function* splitOversizedBlock(current, block) {
   const root = block.node;
 
   const text = root.textContent ?? "";
@@ -534,11 +534,22 @@ function splitOversizedBlock(current, block) {
     return null;
   }
 
+  const nodes = getTextNodes(root);
+  const minimum = getMinimumSplitOffset(root);
+  const protectedRanges = getProtectedTextRanges(root);
+  const filter = (positions) =>
+    filterSplitPositions(positions, root, minimum, protectedRanges);
+
   // 1. Prefer semantic boundaries
 
-  const semanticPositions = filterSplitPositions(getSemanticBreaks(root), root);
+  const semanticPositions = filter(getSemanticBreaks(root));
 
-  const semanticResult = findFittingBreak(current, block, semanticPositions);
+  const semanticResult = yield* findFittingBreak(
+    current,
+    block,
+    semanticPositions,
+    nodes,
+  );
 
   if (semanticResult) {
     return semanticResult;
@@ -546,9 +557,14 @@ function splitOversizedBlock(current, block) {
 
   // 2. Fall back to word boundaries
 
-  const wordPositions = filterSplitPositions(getWordBreaks(text), root);
+  const wordPositions = filter(getWordBreaks(text));
 
-  const wordResult = findFittingBreak(current, block, wordPositions);
+  const wordResult = yield* findFittingBreak(
+    current,
+    block,
+    wordPositions,
+    nodes,
+  );
 
   if (wordResult) {
     return wordResult;
@@ -556,18 +572,15 @@ function splitOversizedBlock(current, block) {
 
   // 3. Fall back to Unicode character boundaries
 
-  const characterPositions = filterSplitPositions(
-    getCharacterBreaks(text),
-    root,
-  );
+  const characterPositions = filter(getCharacterBreaks(text));
 
-  return findFittingBreak(current, block, characterPositions);
+  return yield* findFittingBreak(current, block, characterPositions, nodes);
 }
 // ========================================
 // MAIN PAGINATION ENGINE
 // ========================================
 
-export function paginateResumeDOM(source, stage) {
+function* paginationSteps(source, stage) {
   if (!source || !stage) {
     throw new Error("Resume measurement elements are missing.");
   }
@@ -582,6 +595,10 @@ export function paginateResumeDOM(source, stage) {
     if (pages.length >= PRINT_CONFIG.maxPages) {
       throw new Error("Maximum supported page count exceeded.");
     }
+
+    // Only the active page needs to participate in layout during placement.
+    // Previously measured pages remain detached until the final verification.
+    pages.at(-1)?.remove();
 
     const current = createPage(source, stage);
 
@@ -600,6 +617,7 @@ export function paginateResumeDOM(source, stage) {
     };
 
     while (block) {
+      yield;
       // 1. Try fitting the complete block
 
       if (tryPlace(current, block)) {
@@ -624,7 +642,7 @@ export function paginateResumeDOM(source, stage) {
 
       // 4. Split oversized entries
 
-      const fragments = splitOversizedBlock(current, block);
+      const fragments = yield* splitOversizedBlock(current, block);
 
       if (!fragments) {
         throw new Error(`Unable to fit the ${block.sectionId} section.`);
@@ -650,13 +668,35 @@ export function paginateResumeDOM(source, stage) {
     }
   }
 
-  // Verify all generated pages
+  // Batch-attach before independent final overflow verification.
+  stage.replaceChildren(...pages);
 
   for (const page of pages) {
+    yield;
     if (!isPageFitting(page)) {
       throw new Error("A generated resume page contains overflowing content.");
     }
   }
 
   return pages;
+}
+
+// Retain synchronous export for existing callers and benchmark parity.
+export function paginateResumeDOM(source, stage) {
+  const steps = paginationSteps(source, stage);
+  let result = steps.next();
+  while (!result.done) result = steps.next();
+  return result.value;
+}
+
+export function paginateResumeDOMAsync(
+  source,
+  stage,
+  { signal, budgetMs } = {},
+) {
+  return runPaginationSteps(paginationSteps(source, stage), {
+    win: stage.ownerDocument.defaultView,
+    signal,
+    budgetMs,
+  });
 }

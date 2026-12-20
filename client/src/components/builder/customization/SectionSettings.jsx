@@ -1,6 +1,4 @@
-import {
-  useState,
-} from "react";
+import { useState } from "react";
 
 import {
   ArrowUp,
@@ -17,20 +15,14 @@ import ConfirmDialog from "../../common/ConfirmDialog.jsx";
 
 import CustomizationSection from "./CustomizationSection.jsx";
 
-import useCustomization from "../../../hooks/useCustomization.js";
+import { useSectionLayout } from "../../../hooks/useCustomizationSelectors.js";
 
-import useResume from "../../../hooks/useResume.js";
+import { useSectionContentFlags } from "../../../hooks/useCustomizationSelectors.js";
 
-import {
-  BUILDER_SECTIONS,
-} from "../../../constants/builder.js";
-
-import {
-  hasSectionData,
-} from "../../../utils/resumeRendering.js";
+import { BUILDER_SECTIONS } from "../../../constants/builder.js";
 
 const SectionSettings = () => {
-  const { resume } = useResume();
+  const content = useSectionContentFlags();
 
   const {
     sectionOrder,
@@ -42,40 +34,32 @@ const SectionSettings = () => {
     toggleSectionVisibility,
 
     resetSectionLayout,
-  } = useCustomization();
+  } = useSectionLayout();
 
-  const [confirmReset, setConfirmReset] =
-    useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
 
   const controlClass =
     "flex size-8 shrink-0 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-30";
 
   return (
     <div className="space-y-5">
-
       <CustomizationSection
         title="Section Order & Visibility"
         description="Arrange your resume sections and choose which ones appear in the document."
       >
-
         <div className="space-y-2">
-
           {sectionOrder.map((id, index) => {
-            const section =
-              BUILDER_SECTIONS[id];
+            const section = BUILDER_SECTIONS[id];
 
             if (!section) return null;
 
             const Icon = section.icon;
 
-            const locked =
-              id === "personalInfo";
+            const locked = id === "personalInfo";
 
-            const hidden =
-              hiddenSections.includes(id);
+            const hidden = hiddenSections.includes(id);
 
-            const hasContent =
-              hasSectionData(resume, id);
+            const hasContent = content[id];
 
             return (
               <div
@@ -86,14 +70,9 @@ const SectionSettings = () => {
                     : "border-slate-200 bg-white"
                 }`}
               >
-
-                <Icon
-                  size={17}
-                  className="shrink-0 text-slate-500"
-                />
+                <Icon size={17} className="shrink-0 text-slate-500" />
 
                 <div className="min-w-24 flex-1">
-
                   <p className="text-xs font-semibold text-slate-700">
                     {section.shortLabel}
                   </p>
@@ -107,7 +86,6 @@ const SectionSettings = () => {
                           ? "Visible"
                           : "Empty section"}
                   </p>
-
                 </div>
 
                 {locked ? (
@@ -118,16 +96,13 @@ const SectionSettings = () => {
                   />
                 ) : (
                   <div className="flex items-center gap-0.5">
-
                     <button
                       type="button"
                       title="Move up"
                       aria-label={`Move ${section.label} up`}
                       disabled={index <= 1}
                       className={controlClass}
-                      onClick={() =>
-                        moveSectionUp(index)
-                      }
+                      onClick={() => moveSectionUp(index)}
                     >
                       <ArrowUp size={15} />
                     </button>
@@ -136,13 +111,9 @@ const SectionSettings = () => {
                       type="button"
                       title="Move down"
                       aria-label={`Move ${section.label} down`}
-                      disabled={
-                        index === sectionOrder.length - 1
-                      }
+                      disabled={index === sectionOrder.length - 1}
                       className={controlClass}
-                      onClick={() =>
-                        moveSectionDown(index)
-                      }
+                      onClick={() => moveSectionDown(index)}
                     >
                       <ArrowDown size={15} />
                     </button>
@@ -151,78 +122,51 @@ const SectionSettings = () => {
                       type="button"
                       aria-label={`${section.label} visibility`}
                       aria-pressed={!hidden}
-                      title={
-                        hidden
-                          ? "Show section"
-                          : "Hide section"
-                      }
+                      title={hidden ? "Show section" : "Hide section"}
                       className={`${controlClass} ${
-                        hidden
-                          ? "text-slate-400"
-                          : "text-indigo-600"
+                        hidden ? "text-slate-400" : "text-indigo-600"
                       }`}
-                      onClick={() =>
-                        toggleSectionVisibility(id)
-                      }
+                      onClick={() => toggleSectionVisibility(id)}
                     >
-
-                      {hidden ? (
-                        <EyeOff size={16} />
-                      ) : (
-                        <Eye size={16} />
-                      )}
-
+                      {hidden ? <EyeOff size={16} /> : <Eye size={16} />}
                     </button>
-
                   </div>
                 )}
-
               </div>
             );
           })}
-
         </div>
 
         <Button
           variant="outline"
           fullWidth
           leftIcon={<RotateCcw size={15} />}
-          onClick={() =>
-            setConfirmReset(true)
-          }
+          onClick={() => setConfirmReset(true)}
         >
-          Restore Default Order
+          Restore Professional Layout
         </Button>
-
       </CustomizationSection>
 
       <div className="rounded-xl border border-indigo-100 bg-indigo-50 p-4">
-
         <p className="text-xs leading-relaxed text-indigo-700">
-          Hidden sections remain saved and
-          editable. Empty sections are
-          automatically excluded from the
-          rendered resume.
+          Hidden sections remain saved and editable. Empty sections are
+          automatically excluded from the rendered resume.
         </p>
-
       </div>
 
       {confirmReset && (
         <ConfirmDialog
           open
-          title="Restore Default Section Layout?"
-          description="This will restore the default section order and show all sections again. No resume information will be deleted."
+          title="Restore Professional Section Layout?"
+          description="This will restore the recommended order for your resume type and show all sections again. No resume information will be deleted."
           confirmText="Restore Layout"
-          onClose={() =>
-            setConfirmReset(false)
-          }
+          onClose={() => setConfirmReset(false)}
           onConfirm={() => {
             resetSectionLayout();
             setConfirmReset(false);
           }}
         />
       )}
-
     </div>
   );
 };

@@ -16,7 +16,6 @@ import CTASection from "../components/landing/CTASection.jsx";
 const LandingPage = () => {
   return (
     <div className="min-h-dvh bg-white">
-
       <a
         href="#main-content"
         className="sr-only z-60 rounded-lg bg-indigo-600 px-4 py-3 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
@@ -26,8 +25,7 @@ const LandingPage = () => {
 
       <Navbar />
 
-      <main id="main-content">
-
+      <main id="main-content" tabIndex={-1}>
         <HeroSection />
 
         <FeaturesSection />
@@ -39,11 +37,9 @@ const LandingPage = () => {
         <FAQSection />
 
         <CTASection />
-
       </main>
 
       <Footer />
-
     </div>
   );
 };

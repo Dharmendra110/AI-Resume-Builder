@@ -1,6 +1,5 @@
 import { useMemo } from "react";
-
-import useResume from "../hooks/useResume.js";
+import { useEditorField, useEditorCommands } from "../hooks/useEditorState.js";
 
 import { TEMPLATES, getTemplateById } from "../constants/templates.js";
 
@@ -9,19 +8,22 @@ import { toLegacyTemplate } from "../utils/legacyResume.js";
 import { TemplateContext } from "./templateContextValue.js";
 
 const TemplateProvider = ({ children }) => {
-  const { resume, setTemplate, updateCustomization, resetCustomization } =
-    useResume();
+  const template = useEditorField("template");
 
+  const customization = useEditorField("customization");
+
+  const { setTemplate, updateCustomization, resetCustomization } =
+    useEditorCommands();
   const value = useMemo(
     () => ({
       // Old components still use template1/template2
-      template: toLegacyTemplate(resume.template),
+      template: toLegacyTemplate(template),
 
       // New template ID
-      selectedTemplate: resume.template,
+      selectedTemplate: template,
 
       // Selected template details
-      templateDetails: getTemplateById(resume.template),
+      templateDetails: getTemplateById(template),
 
       // All available template configurations
       templates: TEMPLATES,
@@ -30,14 +32,14 @@ const TemplateProvider = ({ children }) => {
       setTemplate,
 
       // Customization
-      customization: resume.customization,
+      customization: customization,
 
       updateCustomization,
       resetCustomization,
     }),
     [
-      resume.template,
-      resume.customization,
+      template,
+      customization,
       setTemplate,
       updateCustomization,
       resetCustomization,

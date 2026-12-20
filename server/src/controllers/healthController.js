@@ -2,25 +2,26 @@ import mongoose from "mongoose";
 
 import ApiError from "../utils/ApiError.js";
 import ApiResponse from "../utils/ApiResponse.js";
+import { createReadinessProbe } from "../performance/readinessProbe.js";
 
-async function isDatabaseReady() {
+async function pingDatabase() {
   try {
-    if (
-      mongoose.connection.readyState !== 1 ||
-      !mongoose.connection.db
-    ) {
+    if (mongoose.connection.readyState !== 1 || !mongoose.connection.db) {
       return false;
     }
 
-    await mongoose.connection.db.command(
-      { ping: 1 },
-      { timeoutMS: 1500 }
-    );
+    await mongoose.connection.db.command({ ping: 1 }, { timeoutMS: 1500 });
 
     return true;
   } catch {
     return false;
   }
+}
+
+const cachedPing = createReadinessProbe(pingDatabase);
+async function isDatabaseReady() {
+  // A disconnected driver must never return a cached successful result.
+  return mongoose.connection.readyState === 1 && (await cachedPing());
 }
 
 // =====================================
@@ -36,27 +37,18 @@ export function getHealth(req, res) {
       {
         status: "alive",
       },
-      "API is running."
-    )
+      "API is running.",
+    ),
   );
 }
 
-export async function getReadiness(
-  req,
-  res
-) {
+export async function getReadiness(req, res) {
   res.setHeader("Cache-Control", "no-store");
 
-  const ready =
-    await isDatabaseReady();
+  const ready = await isDatabaseReady();
 
   if (!ready) {
-    throw new ApiError(
-      503,
-      "Service is not ready.",
-      [],
-      "SERVICE_NOT_READY"
-    );
+    throw new ApiError(503, "Service is not ready.", [], "SERVICE_NOT_READY");
   }
 
   return res.status(200).json(
@@ -66,8 +58,8 @@ export async function getReadiness(
         status: "ready",
         database: "connected",
       },
-      "Service is ready."
-    )
+      "Service is ready.",
+    ),
   );
 }
 
@@ -84,22 +76,16 @@ export function liveHealth(_req, res) {
   });
 }
 
-export async function readyHealth(
-  _req,
-  res
-) {
+export async function readyHealth(_req, res) {
   res.setHeader("Cache-Control", "no-store");
 
-  const ready =
-    await isDatabaseReady();
+  const ready = await isDatabaseReady();
 
   return res.status(ready ? 200 : 503).json({
     success: ready,
 
-    status:
-      ready ? "ready" : "not_ready",
+    status: ready ? "ready" : "not_ready",
 
-    database:
-      ready ? "connected" : "unavailable",
+    database: ready ? "connected" : "unavailable",
   });
 }

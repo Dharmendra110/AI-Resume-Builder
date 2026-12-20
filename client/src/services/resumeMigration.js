@@ -54,7 +54,12 @@ export function prepareLocalResume(input) {
 
 export async function migrateLocalResumes(
   selectedIds,
-  { expectedAccountId, signal } = {},
+  {
+    expectedAccountId,
+    signal,
+
+    importBatch = importResumesAPI,
+  } = {},
 ) {
   if (!expectedAccountId || getExpectedAccount() !== expectedAccountId) {
     throw new Error("Your account has changed. Review the documents again.");
@@ -78,12 +83,11 @@ export async function migrateLocalResumes(
     try {
       const resume = prepareLocalResume(localResume);
 
-      const data = await importResumesAPI(
+      const data = await importBatch(
         [resume],
 
         {
           expectedAccountId,
-
           signal,
         },
       );

@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { ArrowLeft, Eye } from "lucide-react";
 
 import Button from "../../common/Button.jsx";
@@ -84,4 +85,4 @@ const CustomizationPanel = ({
   );
 };
 
-export default CustomizationPanel;
+export default memo(CustomizationPanel);

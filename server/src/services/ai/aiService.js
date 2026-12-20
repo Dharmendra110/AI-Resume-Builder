@@ -1,3 +1,6 @@
+import { performance } from "node:perf_hooks";
+import { recordAIAttempt } from "../../performance/aiMetrics.js";
+import { getAttemptBudget } from "./core/attemptBudget.js";
 import { aiConfig } from "../../config/ai.js";
 
 import ApiError from "../../utils/ApiError.js";
@@ -82,6 +85,7 @@ export function createAIEngine({ providers, config, log = () => {} }) {
     );
 
     const startTime = Date.now();
+    const deadlineAt = performance.now() + config.timeoutMs;
 
     try {
       return await concurrency.run(
@@ -173,6 +177,22 @@ export function createAIEngine({ providers, config, log = () => {} }) {
                   continue providerLoop;
                 }
 
+                const availableMs = getAttemptBudget({
+                  remainingMs: deadlineAt - performance.now(),
+                  attemptTimeoutMs: config.attemptTimeoutMs,
+                  minAttemptMs: config.minAttemptMs,
+                  remainingProviders,
+                });
+
+                if (availableMs === 0) {
+                  throw new ApiError(
+                    504,
+                    "AI request timed out.",
+                    [],
+                    "AI_TIMEOUT",
+                  );
+                }
+
                 const settle = circuit.acquire();
 
                 if (!settle) {
@@ -185,9 +205,8 @@ export function createAIEngine({ providers, config, log = () => {} }) {
 
                 attempts++;
 
-                const attemptSignal = AbortSignal.timeout(
-                  config.attemptTimeoutMs,
-                );
+                const attemptSignal = AbortSignal.timeout(availableMs);
+                const attemptStarted = performance.now();
 
                 const combinedSignal = AbortSignal.any([signal, attemptSignal]);
 
@@ -210,12 +229,18 @@ export function createAIEngine({ providers, config, log = () => {} }) {
                     : output.text;
 
                   settle("success");
+                  recordAIAttempt(
+                    provider.name,
+                    "success",
+                    performance.now() - attemptStarted,
+                  );
 
                   trace.push({
                     provider: provider.name,
 
                     model,
                     status: "success",
+                    durationMs: Math.round(performance.now() - attemptStarted),
                   });
 
                   return {
@@ -239,6 +264,11 @@ export function createAIEngine({ providers, config, log = () => {} }) {
                 } catch (error) {
                   if (clientSignal?.aborted || deadlineSignal.aborted) {
                     settle("neutral");
+                    recordAIAttempt(
+                      provider.name,
+                      clientSignal?.aborted ? "cancelled" : "failure",
+                      performance.now() - attemptStarted,
+                    );
 
                     checkCancellation(clientSignal, deadlineSignal);
                   }
@@ -251,6 +281,11 @@ export function createAIEngine({ providers, config, log = () => {} }) {
                     : normalizeProviderError(error);
 
                   settle(normalized.countsAsFailure ? "failure" : "neutral");
+                  recordAIAttempt(
+                    provider.name,
+                    "failure",
+                    performance.now() - attemptStarted,
+                  );
 
                   lastError = normalized;
 
@@ -262,6 +297,7 @@ export function createAIEngine({ providers, config, log = () => {} }) {
                     status: "failed",
 
                     code: normalized.code,
+                    durationMs: Math.round(performance.now() - attemptStarted),
                   });
 
                   log("AI attempt failed", {
@@ -272,6 +308,7 @@ export function createAIEngine({ providers, config, log = () => {} }) {
                     code: normalized.code,
 
                     attempt: attempts,
+                    durationMs: Math.round(performance.now() - attemptStarted),
                   });
 
                   if (!normalized.fallback) {
@@ -330,7 +367,15 @@ export function createAIEngine({ providers, config, log = () => {} }) {
                   const canRetry =
                     normalized.retryable &&
                     retry < config.retriesPerModel &&
-                    attempts < attemptLimit;
+                    attempts < attemptLimit &&
+                    // Leave attempt slots for distinct remaining models when possible.
+                    attemptLimit - attempts >
+                      provider.models.length -
+                        provider.models.indexOf(model) -
+                        1 &&
+                    deadlineAt - performance.now() >
+                      (config.minAttemptMs ?? 1) * (remainingProviders + 1) +
+                        config.retryMaxMs;
 
                   if (!canRetry) {
                     break;

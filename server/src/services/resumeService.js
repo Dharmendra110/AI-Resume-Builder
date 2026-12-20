@@ -203,8 +203,10 @@ export async function updateResumeService(userId, clientId, input) {
 // =====================================
 
 export async function deleteResumeService(userId, clientId, revision) {
-  const resume = await findOwnedResume(userId, clientId);
-
+  const resume = await Resume.findOne({ userId, clientId })
+    .select("_id __v")
+    .lean();
+  if (!resume) throw notFound();
   checkRevision(resume, revision);
 
   const deleted = await Resume.deleteOne({
@@ -273,10 +275,24 @@ export async function duplicateResumeService(userId, clientId, input) {
 // =====================================
 
 export async function favoriteResumeService(userId, clientId, input) {
-  return updateResumeService(userId, clientId, {
-    revision: input.revision,
-    isFavorite: input.isFavorite,
-  });
+  // A single CAS operation for this scalar; full editor updates still use save().
+  const updated = await Resume.findOneAndUpdate(
+    {
+      userId,
+      clientId,
+      __v: input.revision,
+      isFavorite: { $ne: input.isFavorite },
+    },
+    { $set: { isFavorite: input.isFavorite }, $inc: { __v: 1 } },
+    { returnDocument: "after", runValidators: true },
+  );
+  if (updated) return toClientResume(updated);
+
+  // Preserve 404 vs 409 and no-op behavior (no revision increment).
+  const current = await findOwnedResume(userId, clientId);
+  checkRevision(current, input.revision);
+  if (current.isFavorite !== input.isFavorite) throw conflict();
+  return toClientResume(current);
 }
 
 // =====================================
@@ -285,15 +301,20 @@ export async function favoriteResumeService(userId, clientId, input) {
 
 export async function importResumesService(userId, resumes) {
   const results = [];
+  const existingIds = new Set(
+    (
+      await Resume.find({
+        userId,
+        clientId: { $in: resumes.map((item) => item.id) },
+      })
+        .select("clientId -_id")
+        .lean()
+    ).map((item) => item.clientId),
+  );
 
   for (const input of resumes) {
     try {
-      const existing = await Resume.exists({
-        userId,
-        clientId: input.id,
-      });
-
-      if (existing) {
+      if (existingIds.has(input.id)) {
         results.push({
           id: input.id,
           status: "skipped",
@@ -304,6 +325,7 @@ export async function importResumesService(userId, resumes) {
       }
 
       const resume = await createResumeService(userId, input);
+      existingIds.add(input.id);
 
       results.push({
         id: input.id,

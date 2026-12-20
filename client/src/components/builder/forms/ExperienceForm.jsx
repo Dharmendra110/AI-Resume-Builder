@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { BriefcaseBusiness } from "lucide-react";
 
 import Input from "../../common/Input.jsx";
@@ -128,4 +129,4 @@ const ExperienceForm = () => {
   );
 };
 
-export default ExperienceForm;
+export default memo(ExperienceForm);

@@ -28,11 +28,19 @@
     "lint:fix": "eslint . --fix",
     "test:security": "node --test tests/security-regression.test.js",
     "test:e2e:isolated": "node src/scripts/runE2E.js",
-    "test:ai-fallback": "node --test tests/ai-fallback.test.js"
+    "test:ai-fallback": "node --test tests/ai-fallback.test.js",
+    "benchmark:isolated": "node src/scripts/runE2E.js --performance",
+    "lighthouse:isolated": "node src/scripts/runE2E.js --lighthouse",
+    "test:backend-performance": "node --test tests/backend-performance.test.js tests/backend-performance.integration.test.js",
+    "benchmark:db": "node src/scripts/benchmarkDatabase.js",
+    "benchmark:api": "node src/scripts/benchmarkApi.js",
+    "test:production": "node --test tests/production-reliability.test.js tests/production-http.test.js tests/ai-latency.test.js",
+    "benchmark:memory": "node --expose-gc src/scripts/benchmarkMemory.js"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",
     "bcrypt": "^6.0.0",
+    "compression": "1.8.2",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^16.6.1",

@@ -1,3 +1,4 @@
+import { analyzeExternalDocument } from "../services/ats/externalDocumentAnalyzer.js";
 import ApiResponse from "../utils/ApiResponse.js";
 
 import {
@@ -102,4 +103,14 @@ export async function removeAnalysis(req, res) {
   );
 
   return res.status(204).end();
+}
+
+export function analyzeExternalATS(req, res) {
+  return res.json(
+    new ApiResponse(
+      200,
+      analyzeExternalDocument(req.validated.body),
+      "PDF text analysis completed.",
+    ),
+  );
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 import BuilderMobileTabs from "./BuilderMobileTabs.jsx";
 
@@ -15,6 +15,10 @@ const BuilderLayout = ({
   onExpandedChange,
 }) => {
   const previewRef = useRef(null);
+  const toggleExpanded = useCallback(
+    () => onExpandedChange(!expanded),
+    [expanded, onExpandedChange],
+  );
 
   useEffect(() => {
     if (!expanded) return;
@@ -106,7 +110,7 @@ const BuilderLayout = ({
           {renderPreview({
             expanded,
 
-            onToggleExpanded: () => onExpandedChange(!expanded),
+            onToggleExpanded: toggleExpanded,
           })}
         </div>
       </main>

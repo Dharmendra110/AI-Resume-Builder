@@ -1,3 +1,4 @@
+import { memo } from "react";
 import {
   FileText,
   ListChecks,
@@ -58,4 +59,4 @@ const AITaskSelector = ({ selected, onChange, disabled = false }) => {
   );
 };
 
-export default AITaskSelector;
+export default memo(AITaskSelector);

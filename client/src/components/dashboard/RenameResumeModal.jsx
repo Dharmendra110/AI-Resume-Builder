@@ -1,29 +1,21 @@
-import {
-  useState,
-} from "react";
+import { useState } from "react";
 
 import Modal from "../common/Modal.jsx";
 
 import Button from "../common/Button.jsx";
 
-import {
-  MAX_RESUME_TITLE_LENGTH,
-} from "../../constants/dashboard.js";
+import { MAX_RESUME_TITLE_LENGTH } from "../../constants/dashboard.js";
 
-const RenameResumeModal = ({
-  resume,
-  onClose,
-  onConfirm,
-}) => {
-  const [title, setTitle] = useState(
-    resume.title ?? ""
-  );
+const RenameResumeModal = ({ resume, onClose, onConfirm }) => {
+  const [title, setTitle] = useState(resume.title ?? "");
 
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
+    if (saving) return;
     const cleanTitle = title.trim();
 
     if (!cleanTitle) {
@@ -32,13 +24,20 @@ const RenameResumeModal = ({
       return;
     }
 
-    const success = onConfirm(
-      resume.id,
-      cleanTitle
-    );
-
-    if (!success) {
-      setError("Unable to rename resume.");
+    setSaving(true);
+    setError("");
+    try {
+      const success = await onConfirm(resume.id, cleanTitle);
+      if (success === false) throw new Error("Unable to rename resume.");
+      onClose();
+    } catch (error) {
+      setError(
+        error.statusCode === 409
+          ? "The resume changed. Close this dialog and reopen it after refreshing the list."
+          : error.message || "Unable to rename resume.",
+      );
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -46,16 +45,14 @@ const RenameResumeModal = ({
     <Modal
       open
       onClose={onClose}
+      closeOnBackdrop={!saving}
+      closeOnEscape={!saving}
+      showCloseButton={!saving}
       title="Rename Resume"
       description="Choose a meaningful title for your resume."
     >
-      <form
-        onSubmit={handleSubmit}
-        className="space-y-4"
-      >
-
+      <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-
           <label
             htmlFor="resume-title"
             className="mb-2 block text-sm font-medium text-slate-700"
@@ -67,6 +64,7 @@ const RenameResumeModal = ({
             id="resume-title"
             type="text"
             autoFocus
+            disabled={saving}
             value={title}
             maxLength={MAX_RESUME_TITLE_LENGTH}
             onChange={(event) => {
@@ -74,15 +72,12 @@ const RenameResumeModal = ({
               setError("");
             }}
             aria-invalid={Boolean(error)}
-            aria-describedby={
-              error ? "rename-error" : undefined
-            }
+            aria-describedby={error ? "rename-error" : undefined}
             className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
           />
 
           <p className="mt-2 text-right text-xs text-slate-400">
-            {title.length}/
-            {MAX_RESUME_TITLE_LENGTH}
+            {title.length}/{MAX_RESUME_TITLE_LENGTH}
           </p>
 
           {error && (
@@ -94,28 +89,26 @@ const RenameResumeModal = ({
               {error}
             </p>
           )}
-
         </div>
 
         <div className="flex justify-end gap-3">
-
           <Button
             type="button"
             variant="outline"
             onClick={onClose}
+            disabled={saving}
           >
             Cancel
           </Button>
 
           <Button
             type="submit"
-            disabled={!title.trim()}
+            disabled={saving || !title.trim()}
+            loading={saving}
           >
             Save Changes
           </Button>
-
         </div>
-
       </form>
     </Modal>
   );

@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { FolderCode, Github, Globe } from "lucide-react";
 
 import Input from "../../common/Input.jsx";
@@ -142,4 +143,4 @@ const ProjectsForm = () => {
   );
 };
 
-export default ProjectsForm;
+export default memo(ProjectsForm);

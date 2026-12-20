@@ -14,11 +14,9 @@ import { generateATSFeedback } from "./ats/atsAIService.js";
 // OWNER VERIFICATION
 // ====================================
 
-async function findOwnedResume(userId, clientId) {
-  const resume = await Resume.findOne({
-    userId,
-    clientId,
-  });
+async function findOwnedResume(userId, clientId, { idOnly = false } = {}) {
+  const query = Resume.findOne({ userId, clientId });
+  const resume = await (idOnly ? query.select("_id").lean() : query);
 
   if (!resume) {
     throw new ApiError(404, "Resume not found.", [], "RESUME_NOT_FOUND");
@@ -122,7 +120,7 @@ export async function createATSAnalysis(payload, context) {
 // ====================================
 
 export async function listATSAnalyses(userId, { resumeId, page, limit }) {
-  const resume = await findOwnedResume(userId, resumeId);
+  const resume = await findOwnedResume(userId, resumeId, { idOnly: true });
 
   const filter = {
     userId,
@@ -180,7 +178,7 @@ export async function getATSAnalysis(userId, id) {
   // Prevent access to orphaned analyses
   // after their source resume is deleted.
 
-  await findOwnedResume(userId, analysis.resumeClientId);
+  await findOwnedResume(userId, analysis.resumeClientId, { idOnly: true });
 
   return analysis;
 }

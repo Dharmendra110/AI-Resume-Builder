@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useMemo, useState } from "react";
 
 import { ArrowRight, Palette } from "lucide-react";
 
@@ -22,9 +22,13 @@ const TemplatePreviewModal = ({
     selectionMode === "create",
   );
 
-  const preview = createTemplatePreviewData(resume, template.id, {
-    useDefaultColor,
-  });
+  const preview = useMemo(
+    () =>
+      createTemplatePreviewData(resume, template.id, {
+        useDefaultColor,
+      }),
+    [resume, template.id, useDefaultColor],
+  );
 
   const handleSelect = async () => {
     if (disabled) return;
@@ -115,4 +119,4 @@ const TemplatePreviewModal = ({
   );
 };
 
-export default TemplatePreviewModal;
+export default memo(TemplatePreviewModal);

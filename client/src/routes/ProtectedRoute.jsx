@@ -1,13 +1,26 @@
 import { Link, Navigate, Outlet, useLocation } from "react-router";
 
-import useAuth from "../hooks/useAuth.js";
-
 import Loader from "../components/common/Loader.jsx";
 
 import Button from "../components/common/Button.jsx";
+import { useSelector } from "react-redux";
+
+import useAuthActions from "../hooks/useAuthActions.js";
+
+import {
+  selectAuthStatus,
+  selectAuthError,
+  selectIsAuthenticated,
+} from "../features/auth/authSelectors.js";
 
 const ProtectedRoute = () => {
-  const { status, error, isAuthenticated, retryAuth } = useAuth();
+  const status = useSelector(selectAuthStatus);
+
+  const error = useSelector(selectAuthError);
+
+  const isAuthenticated = useSelector(selectIsAuthenticated);
+
+  const { retryAuth } = useAuthActions();
 
   const location = useLocation();
 

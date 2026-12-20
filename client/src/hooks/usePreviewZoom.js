@@ -1,26 +1,12 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useRef, useState } from "react";
 
-import {
-  A4_PAGE,
-} from "../utils/pagination.js";
+import { A4_PAGE } from "../utils/pagination.js";
 
-import {
-  PREVIEW_CONFIG,
-} from "../constants/builder.js";
+import { PREVIEW_CONFIG } from "../constants/builder.js";
 
-const {
-  minZoom,
-  maxZoom,
-  zoomStep,
-  defaultZoom,
-} = PREVIEW_CONFIG;
+const { minZoom, maxZoom, zoomStep, defaultZoom } = PREVIEW_CONFIG;
 
-const clamp = (value, min, max) =>
-  Math.min(max, Math.max(min, value));
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 const PREVIEW_PADDING = 32;
 
@@ -29,105 +15,79 @@ const usePreviewZoom = () => {
 
   const pageRef = useRef(null);
 
-  const [manualZoom, setManualZoom] =
-    useState(defaultZoom);
+  const [manualZoom, setManualZoom] = useState(defaultZoom);
 
-  const [fitWidth, setFitWidth] =
-    useState(true);
+  const [fitWidth, setFitWidth] = useState(true);
 
-  const [viewportWidth, setViewportWidth] =
-    useState(0);
+  const [viewportWidth, setViewportWidth] = useState(0);
 
-  const [contentHeight, setContentHeight] =
-    useState(A4_PAGE.heightPx);
+  const [contentHeight, setContentHeight] = useState(A4_PAGE.heightPx);
 
   useEffect(() => {
-    const viewport =
-      viewportRef.current;
+    const viewport = viewportRef.current;
 
-    const page =
-      pageRef.current;
+    const page = pageRef.current;
 
     if (!viewport || !page) {
       return;
     }
 
+    const win = viewport.ownerDocument.defaultView;
+    let frame = null;
+
     function measure() {
-      const width =
-        viewport.clientWidth;
+      frame = null;
+      // Read both geometry values before scheduling React updates.
+      const width = viewport.clientWidth;
+      const height = page.offsetHeight;
 
-      const height =
-        page.offsetHeight;
-
-      if (width > 0) {
-        setViewportWidth(width);
-      }
-
+      if (width > 0) setViewportWidth((old) => (old === width ? old : width));
       if (height > 0) {
-        setContentHeight(
-          Math.max(
-            A4_PAGE.heightPx,
-            height
-          )
-        );
+        const next = Math.max(A4_PAGE.heightPx, height);
+        setContentHeight((old) => (old === next ? old : next));
       }
     }
 
-    const observer =
-      new ResizeObserver(measure);
+    function scheduleMeasure() {
+      if (frame === null) frame = win.requestAnimationFrame(measure);
+    }
 
+    const observer = new ResizeObserver(scheduleMeasure);
     observer.observe(viewport);
-
     observer.observe(page);
-
-    measure();
+    scheduleMeasure();
 
     return () => {
       observer.disconnect();
+      if (frame !== null) win.cancelAnimationFrame(frame);
     };
-
   }, []);
 
   const availableWidth = Math.max(
     1,
 
-    viewportWidth - PREVIEW_PADDING
+    viewportWidth - PREVIEW_PADDING,
   );
 
   const fittedZoom =
     viewportWidth > 0
-
       ? clamp(
-          Math.floor(
-            availableWidth /
-            A4_PAGE.widthPx *
-            100
-          ),
+          Math.floor((availableWidth / A4_PAGE.widthPx) * 100),
 
           1,
 
-          100
+          100,
         )
-
       : defaultZoom;
 
-  const zoom =
-    fitWidth
-      ? fittedZoom
-      : manualZoom;
+  const zoom = fitWidth ? fittedZoom : manualZoom;
 
   const scale = zoom / 100;
 
   function setZoom(value) {
     setFitWidth(false);
 
-    setManualZoom(
-      clamp(
-        value,
-        minZoom,
-        maxZoom
-      )
-    );
+    setManualZoom(clamp(value, minZoom, maxZoom));
   }
 
   return {
@@ -141,29 +101,21 @@ const usePreviewZoom = () => {
 
     fitWidth,
 
-    scaledWidth:
-      A4_PAGE.widthPx * scale,
+    scaledWidth: A4_PAGE.widthPx * scale,
 
-    scaledHeight:
-      contentHeight * scale,
+    scaledHeight: contentHeight * scale,
 
-    zoomIn: () =>
-      setZoom(zoom + zoomStep),
+    zoomIn: () => setZoom(zoom + zoomStep),
 
-    zoomOut: () =>
-      setZoom(zoom - zoomStep),
+    zoomOut: () => setZoom(zoom - zoomStep),
 
-    resetZoom: () =>
-      setZoom(100),
+    resetZoom: () => setZoom(100),
 
-    fitToWidth: () =>
-      setFitWidth(true),
+    fitToWidth: () => setFitWidth(true),
 
-    canZoomIn:
-      zoom < maxZoom,
+    canZoomIn: zoom < maxZoom,
 
-    canZoomOut:
-      zoom > minZoom,
+    canZoomOut: zoom > minZoom,
   };
 };
 

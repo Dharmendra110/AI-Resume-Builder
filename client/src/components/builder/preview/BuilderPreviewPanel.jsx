@@ -1,7 +1,7 @@
-import { useDeferredValue } from "react";
+import { memo, useDeferredValue } from "react";
 import { Eye, FileText, AlertCircle, LoaderCircle } from "lucide-react";
 
-import useResume from "../../../hooks/useResume.js";
+import { useEditorResume } from "../../../hooks/useEditorState.js";
 
 import usePreviewZoom from "../../../hooks/usePreviewZoom.js";
 
@@ -20,11 +20,14 @@ const BuilderPreviewPanel = ({
   expanded,
   onToggleExpanded,
 }) => {
-  const { resume } = useResume();
+  const resume = useEditorResume();
 
   const deferredResume = useDeferredValue(resume);
 
-  const previewIsUpdating = deferredResume !== resume;
+  // Do not defer across document identity changes.
+  const previewResume =
+    deferredResume?.id === resume.id ? deferredResume : resume;
+  const previewIsUpdating = previewResume !== resume;
 
   const zoomControls = usePreviewZoom();
 
@@ -132,7 +135,8 @@ const BuilderPreviewPanel = ({
               }}
             >
               <PaginatedResume
-                resume={deferredResume}
+                key={resume.id}
+                resume={previewResume}
                 contentRef={contentRef}
                 onStatusChange={onPaginationChange}
               />
@@ -152,4 +156,4 @@ const BuilderPreviewPanel = ({
   );
 };
 
-export default BuilderPreviewPanel;
+export default memo(BuilderPreviewPanel);

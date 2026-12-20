@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { History, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
 
 import Button from "../common/Button.jsx";
@@ -130,4 +131,4 @@ const ATSHistory = ({
   );
 };
 
-export default ATSHistory;
+export default memo(ATSHistory);

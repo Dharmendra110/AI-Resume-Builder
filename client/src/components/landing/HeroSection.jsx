@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router";
 
-import useAuth from "../../hooks/useAuth.js";
+import { useSelector } from "react-redux";
+import { selectIsAuthenticated } from "../../features/auth/authSelectors.js";
 
 import {
   ArrowRight,
@@ -16,7 +17,7 @@ import HeroPreview from "./HeroPreview.jsx";
 const HeroSection = () => {
   const navigate = useNavigate();
 
-  const { isAuthenticated } = useAuth();
+  const isAuthenticated = useSelector(selectIsAuthenticated);
 
   // Existing remaining code
   return (
@@ -25,12 +26,12 @@ const HeroSection = () => {
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-40 -top-40 -z-10 size-96 rounded-full bg-indigo-200/30 blur-3xl"
+        className="pointer-events-none absolute -left-40 -top-40 -z-10 size-96 rounded-full bg-indigo-200/30 blur-xl sm:blur-3xl"
       />
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-32 -right-32 -z-10 size-96 rounded-full bg-violet-200/30 blur-3xl"
+        className="pointer-events-none absolute -bottom-32 -right-32 -z-10 size-96 rounded-full bg-violet-200/30 blur-xl sm:blur-3xl"
       />
 
       <Container className="py-16 sm:py-24 lg:py-28">

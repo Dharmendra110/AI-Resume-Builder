@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { ArrowRight, Eye, CheckCircle2 } from "lucide-react";
 
 import Button from "../../common/Button.jsx";
@@ -88,4 +89,4 @@ const TemplateCard = ({
   );
 };
 
-export default TemplateCard;
+export default memo(TemplateCard);

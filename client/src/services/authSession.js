@@ -60,12 +60,65 @@ export function subscribeToAuthChanges(listener) {
   };
 }
 
+// ==========================================
+// ACCOUNT SESSION SCOPE
+// ==========================================
+
 let expectedAccountId = null;
 
-export function setExpectedAccount(id) {
-  expectedAccountId = id || null;
+let sessionEpoch = 0;
+
+const accountListeners = new Set();
+
+// ==========================================
+// GET CURRENT SESSION SCOPE
+// ==========================================
+
+export function getSessionScope() {
+  return {
+    accountId: expectedAccountId,
+    epoch: sessionEpoch,
+  };
 }
+
+// ==========================================
+// UPDATE EXPECTED ACCOUNT
+// ==========================================
+
+export function setExpectedAccount(id) {
+  const nextAccountId = id || null;
+
+  if (expectedAccountId === nextAccountId) {
+    return;
+  }
+
+  expectedAccountId = nextAccountId;
+
+  sessionEpoch += 1;
+
+  const scope = getSessionScope();
+
+  for (const listener of [...accountListeners]) {
+    listener(scope);
+  }
+}
+
+// ==========================================
+// EXISTING ACCOUNT GETTER
+// ==========================================
 
 export function getExpectedAccount() {
   return expectedAccountId;
+}
+
+// ==========================================
+// ACCOUNT CHANGE SUBSCRIPTION
+// ==========================================
+
+export function subscribeToAccountScope(listener) {
+  accountListeners.add(listener);
+
+  return () => {
+    accountListeners.delete(listener);
+  };
 }

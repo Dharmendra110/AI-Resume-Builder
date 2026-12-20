@@ -9,7 +9,11 @@
     "audit:dependencies": "node scripts/audit-dependencies.mjs",
     "quality": "node scripts/quality-check.mjs",
     "quality:full": "node scripts/quality-check.mjs --e2e",
-    "smoke": "node scripts/smoke-test.mjs"
+    "smoke": "node scripts/smoke-test.mjs",
+    "check:production": "node scripts/production-check.mjs",
+    "gate:api": "node scripts/performance-gate.mjs",
+    "gate:lighthouse": "node scripts/lighthouse-gate.mjs",
+    "test:gates": "node --test scripts/tests/gates.test.mjs"
   },
   "repository": {
     "type": "git",

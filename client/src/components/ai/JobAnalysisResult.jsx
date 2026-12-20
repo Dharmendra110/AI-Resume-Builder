@@ -1,3 +1,4 @@
+import { memo } from "react";
 const JobAnalysisResult = ({ result }) => {
   const groups = [
     {
@@ -71,4 +72,4 @@ const JobAnalysisResult = ({ result }) => {
   );
 };
 
-export default JobAnalysisResult;
+export default memo(JobAnalysisResult);

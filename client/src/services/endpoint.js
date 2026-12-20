@@ -28,6 +28,7 @@ export const ENDPOINTS = Object.freeze({
 
   PROFILE: `${API}/auth/profile`,
 
+  TEMPLATES: `${API}/templates`,
   // Resume APIs
 
   RESUMES: `${API}/resumes`,
@@ -60,6 +61,8 @@ export const ENDPOINTS = Object.freeze({
   LIST_MODELS: `${API}/ai/models`,
 
   // ATS APIs
+
+  ATS_ANALYZE_DOCUMENT: `${API}/ats/analyze-document`,
 
   ATS_ANALYZE: `${API}/ats/analyze`,
 

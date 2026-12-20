@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { memo, useRef } from "react";
 
 import { createPortal } from "react-dom";
 
@@ -59,4 +59,4 @@ const PaginatedResume = ({
   );
 };
 
-export default PaginatedResume;
+export default memo(PaginatedResume);

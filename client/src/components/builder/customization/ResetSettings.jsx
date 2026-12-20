@@ -1,28 +1,19 @@
-import {
-  useState,
-} from "react";
+import { useState } from "react";
 
-import {
-  RotateCcw,
-} from "lucide-react";
+import { RotateCcw } from "lucide-react";
 
 import Button from "../../common/Button.jsx";
 
 import ConfirmDialog from "../../common/ConfirmDialog.jsx";
 
-import useCustomization from "../../../hooks/useCustomization.js";
+import { useEditorCommands } from "../../../hooks/useEditorState.js";
 
 const ResetSettings = () => {
-  const {
-    resetCustomization,
-    resetResumeDesign,
-  } = useCustomization();
+  const { resetCustomization, resetResumeDesign } = useEditorCommands();
 
-  const [action, setAction] =
-    useState(null);
+  const [action, setAction] = useState(null);
 
-  const resetEverything =
-    action === "all";
+  const resetEverything = action === "all";
 
   const handleConfirm = () => {
     if (resetEverything) {
@@ -36,16 +27,12 @@ const ResetSettings = () => {
 
   return (
     <>
-
       <div className="space-y-2">
-
         <Button
           variant="outline"
           fullWidth
           leftIcon={<RotateCcw size={15} />}
-          onClick={() =>
-            setAction("style")
-          }
+          onClick={() => setAction("style")}
         >
           Reset Style Settings
         </Button>
@@ -54,13 +41,10 @@ const ResetSettings = () => {
           variant="ghost"
           fullWidth
           className="text-red-600 hover:bg-red-50"
-          onClick={() =>
-            setAction("all")
-          }
+          onClick={() => setAction("all")}
         >
           Reset All Design Settings
         </Button>
-
       </div>
 
       {action && (
@@ -77,13 +61,10 @@ const ResetSettings = () => {
               : "Font, color and spacing settings will return to the selected template defaults."
           }
           confirmText="Reset Settings"
-          onClose={() =>
-            setAction(null)
-          }
+          onClose={() => setAction(null)}
           onConfirm={handleConfirm}
         />
       )}
-
     </>
   );
 };

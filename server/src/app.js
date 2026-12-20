@@ -9,8 +9,10 @@ import { env } from "./config/env.js";
 import { corsOptions } from "./config/cors.js";
 
 import requestId from "./middlewares/requestId.js";
+import { noStore } from "./middlewares/noStore.js";
 
 import requestLogger from "./middlewares/requestLogger.js";
+import { requestTiming } from "./middlewares/requestTiming.js";
 
 import { apiLimiter } from "./middlewares/rateLimiter.js";
 
@@ -34,6 +36,8 @@ app.set("trust proxy", env.TRUST_PROXY_HOPS || false);
 
 // REQUEST IDENTIFICATION AND LOGGING
 app.use(requestId);
+app.use(noStore);
+app.use(requestTiming);
 app.use(requestLogger);
 
 // SECURITY MIDDLEWARES
@@ -45,6 +49,10 @@ app.use(
 );
 
 app.use(cors(corsOptions));
+
+// Render probes must not consume the shared client rate limit.
+app.get("/health/live", liveHealth);
+app.get("/health/ready", readyHealth);
 
 // RATE LIMITING
 app.use(apiLimiter);
@@ -71,8 +79,6 @@ app.use(csrfProtection);
 // HEALTH CHECKS
 
 app.get("/", liveHealth);
-app.get("/health/live", liveHealth);
-app.get("/health/ready", readyHealth);
 
 // API ROUTES
 app.use("/api/v1", apiRoutes);

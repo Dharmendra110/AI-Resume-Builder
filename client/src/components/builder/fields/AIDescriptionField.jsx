@@ -1,18 +1,23 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 
 import { Sparkles } from "lucide-react";
 
 import Button from "../../common/Button.jsx";
 
-import useResume from "../../../hooks/useResume.js";
+import { useEditorField } from "../../../hooks/useEditorState.js";
 
 import useAIImprovement from "../../../hooks/useAIImprovement.js";
 
 import { getAIProvidersAPI } from "../../../services/aiService.js";
 
-import AIImprovementModal from "../../ai/AIImprovementModal.jsx";
+import FeatureLoadBoundary from "../../common/FeatureLoadBoundary.jsx";
+import Loader from "../../common/Loader.jsx";
 
 import { formatProviderSequence } from "../../../constants/aiProviders.js";
+
+const AIImprovementModal = lazy(
+  () => import("../../ai/AIImprovementModal.jsx"),
+);
 
 const AIDescriptionField = ({
   label = "Description",
@@ -29,7 +34,8 @@ const AIDescriptionField = ({
 
   error,
 }) => {
-  const { resume } = useResume();
+  const resumeId = useEditorField("id");
+  const resumeType = useEditorField("resumeType");
 
   const improvement = useAIImprovement();
 
@@ -69,9 +75,9 @@ const AIDescriptionField = ({
 
       text: value,
 
-      resumeType: resume.resumeType,
+      resumeType: resumeType,
 
-      resumeId: resume.id,
+      resumeId: resumeId,
 
       provider: "auto",
     });
@@ -161,14 +167,36 @@ const AIDescriptionField = ({
 
       {error && <p className="text-xs text-red-600">{error}</p>}
 
-      <AIImprovementModal
-        open={open}
-        improvement={improvement}
-        currentText={value}
-        maxLength={maxLength}
-        onClose={handleClose}
-        onApply={handleApply}
-      />
+      {open && (
+        <FeatureLoadBoundary
+          fallback={
+            <div role="alert" className="rounded-xl border p-3">
+              <p>
+                AI preview could not load. Close and reload the page to retry.
+              </p>
+              <Button onClick={handleClose}>Close</Button>
+            </div>
+          }
+        >
+          <Suspense
+            fallback={
+              <div>
+                <Loader message="Loading AI review..." />
+                <Button onClick={handleClose}>Cancel Request</Button>
+              </div>
+            }
+          >
+            <AIImprovementModal
+              open={open}
+              improvement={improvement}
+              currentText={value}
+              maxLength={maxLength}
+              onClose={handleClose}
+              onApply={handleApply}
+            />
+          </Suspense>
+        </FeatureLoadBoundary>
+      )}
     </div>
   );
 };

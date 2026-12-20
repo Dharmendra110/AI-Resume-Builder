@@ -9,6 +9,8 @@ const directories = [
   "client/src",
   "client/tests",
   "client/e2e",
+  "client/scripts",
+  "client/benchmarks",
   "server/src",
   "server/tests",
   "scripts",

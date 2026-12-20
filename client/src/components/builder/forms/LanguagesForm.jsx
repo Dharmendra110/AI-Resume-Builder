@@ -1,6 +1,5 @@
-import {
-  Languages,
-} from "lucide-react";
+import { memo } from "react";
+import { Languages } from "lucide-react";
 
 import Input from "../../common/Input.jsx";
 import Select from "../../common/Select.jsx";
@@ -10,9 +9,7 @@ import RepeatableSection from "../fields/RepeatableSection.jsx";
 
 import useFormValidation from "../../../hooks/useFormValidation.js";
 
-import {
-  LANGUAGE_PROFICIENCY,
-} from "../../../constants/formOptions.js";
+import { LANGUAGE_PROFICIENCY } from "../../../constants/formOptions.js";
 
 const rules = {
   name: {
@@ -25,23 +22,15 @@ const rules = {
   },
 };
 
-const LanguageFields = ({
-  item,
-  onUpdate,
-}) => {
-  const {
-    touch,
-    getError,
-  } = useFormValidation(item, rules);
+const LanguageFields = ({ item, onUpdate }) => {
+  const { touch, getError } = useFormValidation(item, rules);
 
   const bindField = (name) => ({
     value: item[name] ?? "",
 
-    required:
-      rules[name]?.required ?? false,
+    required: rules[name]?.required ?? false,
 
-    maxLength:
-      rules[name]?.maxLength,
+    maxLength: rules[name]?.maxLength,
 
     error: getError(name),
 
@@ -55,23 +44,14 @@ const LanguageFields = ({
 
   return (
     <FormGrid>
-
-      <Input
-        {...bindField("name")}
-        label="Language"
-        placeholder="English"
-      />
+      <Input {...bindField("name")} label="Language" placeholder="English" />
 
       <Select
         {...bindField("proficiency")}
         label="Proficiency"
         options={LANGUAGE_PROFICIENCY}
-        value={
-          item.proficiency
-            ?.toLowerCase() ?? ""
-        }
+        value={item.proficiency?.toLowerCase() ?? ""}
       />
-
     </FormGrid>
   );
 };
@@ -86,13 +66,10 @@ const LanguagesForm = () => {
       emptyIcon={<Languages size={28} />}
       getSubtitle={(item) => item.name}
       renderItem={(item, onUpdate) => (
-        <LanguageFields
-          item={item}
-          onUpdate={onUpdate}
-        />
+        <LanguageFields item={item} onUpdate={onUpdate} />
       )}
     />
   );
 };
 
-export default LanguagesForm;
+export default memo(LanguagesForm);

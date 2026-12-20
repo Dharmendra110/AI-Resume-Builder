@@ -3,14 +3,34 @@ import {
   expect,
 } from "@playwright/test";
 
-test("landing page loads", async ({
-  page,
-}) => {
+test("landing page loads", async ({ page }) => {
+  page.on("pageerror", (error) => {
+    console.error("[PAGE ERROR]", error.stack);
+  });
+
+  page.on("console", (message) => {
+    if (message.type() === "error") {
+      console.error("[BROWSER ERROR]", message.text());
+    }
+  });
+
+  page.on("requestfailed", (request) => {
+    console.error(
+      "[REQUEST FAILED]",
+      request.url(),
+      request.failure()?.errorText,
+    );
+  });
+
   await page.goto("/");
 
-  await expect(page).toHaveTitle(
-    /resume/i
-  );
+  await expect(page).toHaveTitle(/resume/i);
+
+  await expect(
+    page.getByRole("heading", {
+      name: /Build a resume that/i,
+    }),
+  ).toBeVisible();
 });
 
 test("guest cannot access dashboard", async ({

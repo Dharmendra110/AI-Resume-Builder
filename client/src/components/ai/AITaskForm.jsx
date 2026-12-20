@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { AI_TONES, JOB_REQUIRED_TASKS } from "../../constants/aiTasks.js";
 
 import { formatProviderSequence } from "../../constants/aiProviders.js";
@@ -7,7 +8,7 @@ const inputClass =
 
 const AITaskForm = ({
   task,
-  resume,
+  items,
   options,
   providers,
   onChange,
@@ -16,8 +17,6 @@ const AITaskForm = ({
   const needsJob = JOB_REQUIRED_TASKS.includes(task);
 
   const supportsJob = needsJob || task === "suggest_skills";
-
-  const items = resume[options.section] ?? [];
 
   return (
     <div className="space-y-4">
@@ -129,4 +128,4 @@ const AITaskForm = ({
   );
 };
 
-export default AITaskForm;
+export default memo(AITaskForm);

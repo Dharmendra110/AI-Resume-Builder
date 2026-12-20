@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import useCommittedCallback from "../hooks/useCommittedCallback.js";
+import { lazy, Suspense, useState, useEffect, useCallback } from "react";
 
 import { Link, useNavigate, useSearchParams } from "react-router";
 
@@ -7,8 +8,6 @@ import { ArrowLeft, ScanSearch, FileText } from "lucide-react";
 import Button from "../components/common/Button.jsx";
 
 import Loader from "../components/common/Loader.jsx";
-
-import { getResumeAPI, listResumesAPI } from "../services/resumeService.js";
 
 import useATSAnalysis from "../hooks/useATSAnalysis.js";
 
@@ -24,67 +23,24 @@ import ATSRecommendations from "../components/ats/ATSRecommendations.jsx";
 
 import ATSHistory from "../components/ats/ATSHistory.jsx";
 
+import RenameResumeModal from "../components/dashboard/RenameResumeModal.jsx";
+import useCloudResumeCommands from "../hooks/useCloudResumeCommands.js";
+import useRemoteResumes from "../hooks/useRemoteResumes.js";
 import ATSScoreComparison from "../components/ats/ATSScoreComparison.jsx";
+
+const ExternalPdfAnalyzer = lazy(
+  () => import("../components/ats/ExternalPdfAnalyzer.jsx"),
+);
 
 // =====================================
 // RESUME SELECTOR
 // =====================================
 
 const ResumeSelector = ({ onSelect }) => {
-  const [resumes, setResumes] = useState([]);
-
-  const [page, setPage] = useState(1);
-
-  const [meta, setMeta] = useState(null);
-
-  const [loading, setLoading] = useState(true);
-
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    let active = true;
-
-    async function loadResumes() {
-      setLoading(true);
-      setError("");
-
-      try {
-        const result = await listResumesAPI(
-          {
-            page,
-            limit: 12,
-            sort: "recent",
-          },
-
-          {
-            signal: controller.signal,
-          },
-        );
-
-        if (active) {
-          setResumes(result.resumes);
-          setMeta(result.meta);
-        }
-      } catch (err) {
-        if (active) {
-          setError(err.message);
-        }
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
-      }
-    }
-
-    loadResumes();
-
-    return () => {
-      active = false;
-      controller.abort();
-    };
-  }, [page]);
+  const library = useRemoteResumes();
+  const { resumes, meta, loading, error } = library;
+  const page = library.query.page;
+  const [renaming, setRenaming] = useState(null);
 
   return (
     <main className="min-h-dvh bg-slate-50 p-5 sm:p-10">
@@ -103,9 +59,16 @@ const ResumeSelector = ({ onSelect }) => {
           </h1>
 
           <p className="mt-2 text-sm text-slate-500">
-            Select a saved resume to begin your analysis.
+            Select a saved resume or analyze a PDF from your device.
           </p>
         </div>
+
+        <Link
+          to="/ats?source=pdf"
+          className="inline-flex rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-700"
+        >
+          Upload PDF for ATS analysis
+        </Link>
 
         {loading && <Loader message="Loading resumes..." />}
 
@@ -118,7 +81,7 @@ const ResumeSelector = ({ onSelect }) => {
         {!loading && !error && !resumes.length && (
           <div className="rounded-xl border border-dashed border-slate-300 p-10 text-center">
             <p className="text-slate-600">
-              Create a resume before running ATS analysis.
+              Create a resume or upload an external PDF to run ATS analysis.
             </p>
 
             <Link
@@ -146,19 +109,37 @@ const ResumeSelector = ({ onSelect }) => {
                 {resume.template}
               </p>
 
-              <Button className="mt-4" onClick={() => onSelect(resume.id)}>
-                Analyze
-              </Button>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Button onClick={() => onSelect(resume.id)}>Analyze</Button>
+                <Button
+                  variant="outline"
+                  disabled={library.mutating || library.refreshing}
+                  onClick={() => setRenaming(resume)}
+                  aria-label={`Rename ${resume.title}`}
+                >
+                  Rename
+                </Button>
+              </div>
             </article>
           ))}
         </div>
+
+        {renaming && (
+          <RenameResumeModal
+            resume={renaming}
+            onClose={() => setRenaming(null)}
+            onConfirm={async (_, title) => {
+              await library.rename(renaming, title);
+            }}
+          />
+        )}
 
         {meta && (
           <div className="flex items-center justify-between">
             <Button
               variant="outline"
               disabled={page <= 1 || loading}
-              onClick={() => setPage((value) => value - 1)}
+              onClick={() => library.changeFilter("page", page - 1)}
             >
               Previous
             </Button>
@@ -170,7 +151,7 @@ const ResumeSelector = ({ onSelect }) => {
             <Button
               variant="outline"
               disabled={page >= meta.totalPages || loading}
-              onClick={() => setPage((value) => value + 1)}
+              onClick={() => library.changeFilter("page", page + 1)}
             >
               Next
             </Button>
@@ -195,6 +176,8 @@ const ATSWorkspace = ({ resumeId }) => {
   const ats = useATSAnalysis(resumeId);
 
   const [resume, setResume] = useState(null);
+  const [renaming, setRenaming] = useState(false);
+  const { getCloudResume, updateCloudResume } = useCloudResumeCommands();
 
   const [resumeError, setResumeError] = useState("");
 
@@ -210,7 +193,7 @@ const ATSWorkspace = ({ resumeId }) => {
 
     let active = true;
 
-    getResumeAPI(
+    getCloudResume(
       resumeId,
 
       {
@@ -232,7 +215,7 @@ const ATSWorkspace = ({ resumeId }) => {
       active = false;
       controller.abort();
     };
-  }, [resumeId]);
+  }, [resumeId, getCloudResume]);
 
   async function handleAnalyze(payload) {
     const result = await ats.analyze(payload);
@@ -247,7 +230,7 @@ const ATSWorkspace = ({ resumeId }) => {
 
       // Reload latest resume revision after analysis
       try {
-        const latest = await getResumeAPI(resumeId);
+        const latest = await getCloudResume(resumeId);
 
         setResume(latest);
       } catch {
@@ -270,7 +253,7 @@ const ATSWorkspace = ({ resumeId }) => {
     setTailoringError("");
 
     try {
-      const latest = await getResumeAPI(resumeId);
+      const latest = await getCloudResume(resumeId);
 
       if (latest.revision !== ats.analysis.resumeRevision) {
         setResume(latest);
@@ -309,6 +292,12 @@ const ATSWorkspace = ({ resumeId }) => {
       setTailoring(false);
     }
   }
+
+  const onAnalyze = useCommittedCallback(handleAnalyze);
+  const onTailor = useCommittedCallback(handleTailor);
+  const onInputChange = useCallback(() => setInputChanged(true), []);
+  const onOpenAnalysis = useCommittedCallback(ats.openAnalysis);
+  const onRemoveAnalysis = useCommittedCallback(ats.removeAnalysis);
 
   if (resumeError) {
     return (
@@ -359,14 +348,48 @@ const ATSWorkspace = ({ resumeId }) => {
             </div>
           </div>
 
-          <Button
-            variant="outline"
-            onClick={() =>
-              navigate(`/builderpage?id=${encodeURIComponent(resumeId)}`)
-            }
-          >
-            Edit Resume
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              disabled={ats.loading || tailoring}
+              onClick={() => setRenaming(true)}
+            >
+              Rename Resume
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() =>
+                navigate(`/builderpage?id=${encodeURIComponent(resumeId)}`)
+              }
+            >
+              Edit Resume
+            </Button>
+          </div>
+          {renaming && (
+            <RenameResumeModal
+              resume={resume}
+              onClose={() => setRenaming(false)}
+              onConfirm={async (_, title) => {
+                try {
+                  const updated = await updateCloudResume(
+                    resume.id,
+                    { title },
+                    resume.revision,
+                  );
+                  setResume(updated);
+                } catch (error) {
+                  if (error.statusCode === 409) {
+                    try {
+                      setResume(await getCloudResume(resume.id));
+                    } catch {
+                      /* Reopen from selector. */
+                    }
+                  }
+                  throw error;
+                }
+              }}
+            />
+          )}
         </div>
       </header>
 
@@ -375,10 +398,10 @@ const ATSWorkspace = ({ resumeId }) => {
       <div className="mx-auto grid max-w-screen-2xl gap-6 p-4 sm:p-6 xl:grid-cols-[360px_minmax(0,1fr)]">
         <aside className="min-w-0 space-y-5">
           <ATSAnalysisForm
-            onAnalyze={handleAnalyze}
+            onAnalyze={onAnalyze}
             onCancel={ats.cancel}
             loading={ats.loading}
-            onInputChange={() => setInputChanged(true)}
+            onInputChange={onInputChange}
           />
 
           <ATSHistory
@@ -386,8 +409,8 @@ const ATSWorkspace = ({ resumeId }) => {
             meta={ats.historyMeta}
             page={ats.page}
             onPageChange={ats.setPage}
-            onOpen={ats.openAnalysis}
-            onRemove={ats.removeAnalysis}
+            onOpen={onOpenAnalysis}
+            onRemove={onRemoveAnalysis}
             activeId={analysis?.id}
             loading={ats.historyLoading}
             busy={ats.loading}
@@ -449,7 +472,7 @@ const ATSWorkspace = ({ resumeId }) => {
               <ATSRecommendations
                 analysis={analysis}
                 meta={ats.meta}
-                onTailor={handleTailor}
+                onTailor={onTailor}
                 canTailor={canTailor && !tailoring}
                 tailoring={tailoring}
               />
@@ -484,6 +507,16 @@ const ATSAnalyzerPage = () => {
   const [params, setParams] = useSearchParams();
 
   const resumeId = params.get("id");
+
+  if (params.get("source") === "pdf" && !resumeId) {
+    return (
+      <Suspense
+        fallback={<Loader fullScreen message="Loading PDF analyzer..." />}
+      >
+        <ExternalPdfAnalyzer />
+      </Suspense>
+    );
+  }
 
   if (!resumeId) {
     return <ResumeSelector onSelect={(id) => setParams({ id })} />;

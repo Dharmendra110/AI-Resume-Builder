@@ -1,3 +1,5 @@
+import { sameValue } from "../features/editor/editorModel.js";
+import { getExpectedAccount } from "../services/authSession.js";
 import { useState, useRef, useEffect, useCallback } from "react";
 
 import { improveResumeTextDetailed } from "../services/aiImprovementService.js";
@@ -19,8 +21,21 @@ const useAIImprovement = () => {
   const requestIdRef = useRef(0);
 
   const lastPayloadRef = useRef(null);
+  const lastAccountRef = useRef(null);
 
   const generate = useCallback(async (payload) => {
+    const expectedAccountId = getExpectedAccount();
+
+    // A rapid duplicate click must not spend another AI quota reservation.
+    if (
+      controllerRef.current &&
+      !controllerRef.current.signal.aborted &&
+      lastAccountRef.current === expectedAccountId &&
+      sameValue(lastPayloadRef.current, payload)
+    ) {
+      return null;
+    }
+
     // Invalidate any previous request first.
     controllerRef.current?.abort();
 
@@ -48,6 +63,7 @@ const useAIImprovement = () => {
     controllerRef.current = controller;
 
     lastPayloadRef.current = structuredClone(payload);
+    lastAccountRef.current = expectedAccountId;
 
     setState({
       ...INITIAL_STATE,
@@ -63,10 +79,11 @@ const useAIImprovement = () => {
 
         {
           signal: controller.signal,
+          expectedAccountId,
         },
       );
 
-      if (requestId !== requestIdRef.current || controller.signal.aborted) {
+      if (requestId !== requestIdRef.current || controller.signal.aborted || getExpectedAccount() !== expectedAccountId) {
         return null;
       }
 
@@ -84,7 +101,7 @@ const useAIImprovement = () => {
 
       return result;
     } catch (error) {
-      if (requestId !== requestIdRef.current) {
+      if (requestId !== requestIdRef.current || getExpectedAccount() !== expectedAccountId) {
         return null;
       }
 
@@ -143,7 +160,7 @@ const useAIImprovement = () => {
   }, []);
 
   const retry = useCallback(() => {
-    if (!lastPayloadRef.current) {
+    if (!lastPayloadRef.current || lastAccountRef.current !== getExpectedAccount()) {
       return Promise.resolve(null);
     }
 

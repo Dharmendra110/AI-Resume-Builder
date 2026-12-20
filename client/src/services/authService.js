@@ -40,8 +40,8 @@ export async function getCurrentUserAPI(options = {}) {
   return response.data.user;
 }
 
-export async function updateProfileAPI(data) {
-  const response = await apiPatch(ENDPOINTS.PROFILE, data);
+export async function updateProfileAPI(data, options = {}) {
+  const response = await apiPatch(ENDPOINTS.PROFILE, data, options);
 
   return response.data.user;
 }

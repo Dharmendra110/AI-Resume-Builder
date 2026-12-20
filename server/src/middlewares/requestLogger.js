@@ -3,10 +3,11 @@ import morgan from "morgan";
 import { env } from "../config/env.js";
 
 import logger from "../utils/logger.js";
+import { requestGroup } from "./requestTiming.js";
 
 morgan.token("request-id", (req) => req.requestId || "-");
 
-morgan.token("safe-path", (req) => req.originalUrl.split("?")[0]);
+morgan.token("safe-path", (req) => requestGroup(req.path));
 
 const format = [
   ":request-id",

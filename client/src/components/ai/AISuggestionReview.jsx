@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useCallback, useMemo, useState } from "react";
 
 import Button from "../common/Button.jsx";
 
@@ -9,21 +9,21 @@ import { isSuggestionApplicable } from "../../utils/ai/suggestionUtils.js";
 const AISuggestionReview = ({ resume, suggestions = [], onApply }) => {
   const [approved, setApproved] = useState([]);
 
-  const applicable = suggestions.filter((suggestion) =>
+  const applicable = useMemo(() => suggestions.filter((suggestion) =>
     isSuggestionApplicable(resume, suggestion),
-  );
+  ), [resume, suggestions]);
 
   const selectedIds = approved.filter((id) =>
     applicable.some((item) => item.id === id),
   );
 
-  function toggle(id, checked) {
+  const toggle = useCallback((id, checked) => {
     setApproved((previous) =>
       checked
         ? [...new Set([...previous, id])]
         : previous.filter((value) => value !== id),
     );
-  }
+  }, []);
 
   if (!suggestions.length) {
     return (
@@ -78,4 +78,4 @@ const AISuggestionReview = ({ resume, suggestions = [], onApply }) => {
   );
 };
 
-export default AISuggestionReview;
+export default memo(AISuggestionReview);

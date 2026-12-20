@@ -109,7 +109,10 @@ export const createDefaultResume = (resumeType = RESUME_TYPES.FRESHER) => {
     isFavorite: false,
     schemaVersion: SCHEMA_VERSION,
 
-    title: "Untitled Resume",
+    title:
+      type === RESUME_TYPES.EXPERIENCED
+        ? "Experienced Resume"
+        : "Fresher Resume",
 
     resumeType: type,
 

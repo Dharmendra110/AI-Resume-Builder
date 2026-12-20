@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import { env } from "./env.js";
 
 import logger from "../utils/logger.js";
+import { getPoolOptions } from "./poolOptions.js";
 
 // Disable command buffering
 mongoose.set("bufferCommands", false);
@@ -25,8 +26,7 @@ mongoose.connection.on("error", (error) => {
 // Connect database
 export async function connectDB() {
   const connection = await mongoose.connect(env.MONGODB_URI, {
-    maxPoolSize: 10,
-    minPoolSize: 0,
+    ...getPoolOptions(process.env),
 
     serverSelectionTimeoutMS: 10000,
     connectTimeoutMS: 10000,

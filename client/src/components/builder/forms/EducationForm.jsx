@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { GraduationCap } from "lucide-react";
 
 import Input from "../../common/Input.jsx";
@@ -155,4 +156,4 @@ const EducationForm = () => {
   );
 };
 
-export default EducationForm;
+export default memo(EducationForm);

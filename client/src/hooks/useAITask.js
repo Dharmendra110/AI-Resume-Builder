@@ -1,3 +1,5 @@
+import { sameValue } from "../features/editor/editorModel.js";
+import { getExpectedAccount } from "../services/authSession.js";
 import { useState, useRef, useEffect, useCallback } from "react";
 
 import { notifyAIQuotaChanged } from "../services/aiQuotaEvents.js";
@@ -24,8 +26,21 @@ const useAITask = () => {
   const generationRef = useRef(0);
 
   const lastPayloadRef = useRef(null);
+  const lastAccountRef = useRef(null);
 
   const run = useCallback(async (payload) => {
+    const expectedAccountId = getExpectedAccount();
+
+    // A rapid duplicate click must not spend another AI quota reservation.
+    if (
+      controllerRef.current &&
+      !controllerRef.current.signal.aborted &&
+      lastAccountRef.current === expectedAccountId &&
+      sameValue(lastPayloadRef.current, payload)
+    ) {
+      return null;
+    }
+
     controllerRef.current?.abort();
 
     const controller = new AbortController();
@@ -37,6 +52,7 @@ const useAITask = () => {
     const snapshot = structuredClone(payload);
 
     lastPayloadRef.current = snapshot;
+    lastAccountRef.current = expectedAccountId;
 
     setState({
       ...INITIAL_STATE,
@@ -50,10 +66,11 @@ const useAITask = () => {
 
         {
           signal: controller.signal,
+          expectedAccountId,
         },
       );
 
-      if (generation !== generationRef.current || controller.signal.aborted) {
+      if (generation !== generationRef.current || controller.signal.aborted || getExpectedAccount() !== expectedAccountId) {
         return null;
       }
 
@@ -69,7 +86,7 @@ const useAITask = () => {
 
       return response;
     } catch (error) {
-      if (generation !== generationRef.current) {
+      if (generation !== generationRef.current || getExpectedAccount() !== expectedAccountId) {
         return null;
       }
 
@@ -129,7 +146,7 @@ const useAITask = () => {
   }, []);
 
   const retry = useCallback(() => {
-    if (!lastPayloadRef.current) {
+    if (!lastPayloadRef.current || lastAccountRef.current !== getExpectedAccount()) {
       return Promise.resolve(null);
     }
 

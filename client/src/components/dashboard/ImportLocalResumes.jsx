@@ -4,6 +4,7 @@ import useAuth from "../../hooks/useAuth.js";
 import { CloudUpload } from "lucide-react";
 
 import Button from "../common/Button.jsx";
+import useCloudResumeCommands from "../../hooks/useCloudResumeCommands.js";
 
 import {
   readLocalResumes,
@@ -12,6 +13,7 @@ import {
 
 const ImportLocalResumes = ({ onImported }) => {
   const { user } = useAuth();
+  const { importCloudResumes } = useCloudResumeCommands();
 
   const controllerRef = useRef(null);
 
@@ -65,6 +67,8 @@ const ImportLocalResumes = ({ onImported }) => {
         expectedAccountId: user.id,
 
         signal: controller.signal,
+
+        importBatch: importCloudResumes,
       });
 
       if (controller.signal.aborted) {

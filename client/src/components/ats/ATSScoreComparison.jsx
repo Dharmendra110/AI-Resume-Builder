@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 
 import { ArrowRight, TrendingUp, TrendingDown, Minus } from "lucide-react";
 
@@ -163,7 +163,7 @@ const ATSScoreComparison = ({ current, history }) => {
           {comparison.categories.map((item) => (
             <div
               key={item.id}
-           className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3 text-sm"
+              className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3 text-sm"
             >
               <span>{item.label}</span>
 
@@ -188,4 +188,4 @@ const ATSScoreComparison = ({ current, history }) => {
   );
 };
 
-export default ATSScoreComparison;
+export default memo(ATSScoreComparison);

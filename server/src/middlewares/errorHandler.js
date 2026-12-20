@@ -83,6 +83,9 @@ function normalizeError(error) {
       "MongoServerSelectionError",
       "MongooseServerSelectionError",
       "MongoNetworkError",
+      "MongoNetworkTimeoutError",
+      "MongoWaitQueueTimeoutError",
+      "MongoOperationTimeoutError",
     ].includes(error?.name)
   ) {
     return new ApiError(

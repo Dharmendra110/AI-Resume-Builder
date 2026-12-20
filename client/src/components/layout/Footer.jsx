@@ -79,9 +79,9 @@ const Footer = () => {
           {FOOTER_GROUPS.map((group) => (
             <div key={group.title}>
 
-              <h3 className="mb-5 text-sm font-semibold text-slate-900">
+              <h2 className="mb-5 text-sm font-semibold text-slate-900">
                 {group.title}
-              </h3>
+              </h2>
 
               <ul className="space-y-3">
 

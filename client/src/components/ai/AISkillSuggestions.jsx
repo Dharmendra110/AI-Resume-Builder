@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 
 import Button from "../common/Button.jsx";
 
@@ -91,4 +91,4 @@ const AISkillSuggestions = ({ suggestions = [], resume, onAddSkill }) => {
   );
 };
 
-export default AISkillSuggestions;
+export default memo(AISkillSuggestions);

@@ -32,3 +32,6 @@ dist-ssr
 
 # Test coverage
 /coverage/
+
+# Isolated test build
+dist-isolated/

@@ -13,6 +13,7 @@ import ApiError from "../utils/ApiError.js";
 
 import {
   atsAnalyzeSchema,
+  externalDocumentSchema,
   atsHistorySchema,
   atsIdSchema,
   atsCompareSchema,
@@ -20,6 +21,7 @@ import {
 
 import {
   analyzeATS,
+  analyzeExternalATS,
   getATSHistory,
   getAnalysis,
   compareAnalyses,
@@ -59,6 +61,13 @@ router.post(
   validate(atsAnalyzeSchema),
   requestCancellation,
   analyzeATS,
+);
+
+router.post(
+  "/analyze-document",
+  atsLimiter,
+  validate(externalDocumentSchema),
+  analyzeExternalATS,
 );
 
 router.get("/history", validate(atsHistorySchema, "query"), getATSHistory);

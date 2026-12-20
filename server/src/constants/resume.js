@@ -1,7 +1,4 @@
-export const RESUME_TYPES = [
-  "fresher",
-  "experienced",
-];
+export const RESUME_TYPES = ["fresher", "experienced"];
 
 export const TEMPLATE_IDS = [
   "classic",
@@ -27,8 +24,8 @@ export const RESUME_SECTION_IDS = [
 export const FRESHER_SECTION_ORDER = [
   "personalInfo",
   "summary",
-  "education",
   "skills",
+  "education",
   "projects",
   "experience",
   "certifications",
@@ -48,15 +45,11 @@ export const EXPERIENCED_SECTION_ORDER = [
   "languages",
 ];
 
-export function getDefaultSectionOrder(
-  resumeType
-) {
+export function getDefaultSectionOrder(resumeType) {
   return [
-    ...(
-      resumeType === "experienced"
-        ? EXPERIENCED_SECTION_ORDER
-        : FRESHER_SECTION_ORDER
-    ),
+    ...(resumeType === "experienced"
+      ? EXPERIENCED_SECTION_ORDER
+      : FRESHER_SECTION_ORDER),
   ];
 }
 
@@ -113,14 +106,10 @@ export const DEFAULT_CUSTOMIZATION = {
   pageSize: "A4",
 };
 
-export function getTemplateCustomization(
-  template
-) {
+export function getTemplateCustomization(template) {
   return {
     ...DEFAULT_CUSTOMIZATION,
 
-    accentColor:
-      TEMPLATE_COLORS[template] ??
-      DEFAULT_CUSTOMIZATION.accentColor,
+    accentColor: TEMPLATE_COLORS[template] ?? DEFAULT_CUSTOMIZATION.accentColor,
   };
 }

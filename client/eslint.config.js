@@ -13,10 +13,13 @@ import { defineConfig, globalIgnores } from "eslint/config";
 export default defineConfig([
   globalIgnores([
     "dist/**",
+    "dist-isolated/**",
     "node_modules/**",
     "playwright-report/**",
     "test-results/**",
-    "playwright/.cache/**",
+    "performance-report/**",
+    ".lighthouseci/**",
+    "lighthouse-report/**",
     "coverage/**",
   ]),
 
@@ -87,6 +90,14 @@ export default defineConfig([
         ...globals.node,
       },
     },
+  },
+
+  // JSX render-count fixtures use jsdom and React.
+  {
+    files: ["tests/fixtures/**/*.jsx"],
+    plugins: { react },
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+    rules: { "react/jsx-uses-vars": "error" },
   },
 
   // Playwright E2E test files

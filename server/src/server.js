@@ -8,6 +8,14 @@ import { connectDB, disconnectDB } from "./config/db.js";
 
 import logger from "./utils/logger.js";
 import "./models/index.js";
+import {
+  startRuntimeMonitor,
+  stopRuntimeMonitor,
+} from "./performance/runtimeMonitor.js";
+import {
+  startProductionReporter,
+  stopProductionReporter,
+} from "./performance/productionReporter.js";
 
 const server = createServer(app);
 
@@ -33,6 +41,8 @@ async function shutdown(reason, code = 0) {
   }
 
   isShuttingDown = true;
+  stopProductionReporter();
+  stopRuntimeMonitor();
 
   logger.warn("Graceful shutdown started", {
     reason,
@@ -132,6 +142,9 @@ async function startServer() {
         resolve();
       });
     });
+
+    startRuntimeMonitor();
+    startProductionReporter();
 
     server.on("error", (error) => {
       logger.error("HTTP server error", {

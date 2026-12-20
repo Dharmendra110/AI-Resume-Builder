@@ -54,8 +54,8 @@ export const RESUME_SECTIONS = [
 export const FRESHER_SECTION_ORDER = [
   "personalInfo",
   "summary",
-  "education",
   "skills",
+  "education",
   "projects",
   "experience",
   "certifications",
@@ -75,9 +75,7 @@ export const EXPERIENCED_SECTION_ORDER = [
   "languages",
 ];
 
-export const getDefaultSectionOrder = (
-  resumeType = RESUME_TYPES.FRESHER
-) => {
+export const getDefaultSectionOrder = (resumeType = RESUME_TYPES.FRESHER) => {
   return resumeType === RESUME_TYPES.EXPERIENCED
     ? [...EXPERIENCED_SECTION_ORDER]
     : [...FRESHER_SECTION_ORDER];

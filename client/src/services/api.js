@@ -1,9 +1,13 @@
 import { API_BASE_URL, ENDPOINTS } from "./endpoint.js";
 
+import { PERFORMANCE_ENABLED } from "../performance/performanceConfig.js";
+
 import {
-  withAuthLock,
-  getExpectedAccount,
-} from "./authSession.js";
+  startMeasurement,
+  endMeasurement,
+} from "../performance/performanceMonitor.js";
+
+import { withAuthLock, getExpectedAccount } from "./authSession.js";
 
 export class ApiClientError extends Error {
   constructor(
@@ -77,7 +81,7 @@ function assertTrustedApiUrl(url) {
 
   return target.href;
 }
-async function request(
+async function requestInternal(
   url,
   { method = "GET", body, headers = {}, signal } = {},
 ) {
@@ -158,6 +162,75 @@ async function request(
   return data;
 }
 
+// =====================================
+// NETWORK PERFORMANCE MONITORING
+// =====================================
+
+function getRequestCategory(url) {
+  try {
+    const pathname = new URL(url, window.location.origin).pathname;
+
+    if (/\/api\/v1\/resumes\/[^/]+$/.test(pathname)) {
+      return "resume-detail";
+    }
+
+    if (pathname.endsWith("/api/v1/resumes")) {
+      return "resume-list";
+    }
+
+    if (pathname.includes("/api/v1/auth/")) {
+      return "auth";
+    }
+
+    if (pathname.includes("/api/v1/ai/")) {
+      return "ai";
+    }
+
+    if (pathname.includes("/api/v1/ats/")) {
+      return "ats";
+    }
+
+    return "other";
+  } catch {
+    return "unknown";
+  }
+}
+
+async function request(url, options = {}) {
+  if (!PERFORMANCE_ENABLED) {
+    return requestInternal(url, options);
+  }
+
+  const method = String(options.method ?? "GET").toUpperCase();
+
+  const category = getRequestCategory(url);
+
+  const startedAt = startMeasurement();
+
+  let outcome = "success";
+
+  let statusCode = null;
+
+  try {
+    return await requestInternal(url, options);
+  } catch (error) {
+    outcome =
+      options.signal?.aborted || error.name === "AbortError"
+        ? "aborted"
+        : "error";
+
+    statusCode = error.statusCode ?? null;
+
+    throw error;
+  } finally {
+    endMeasurement(`api:${method}:${category}`, startedAt, {
+      method,
+      category,
+      outcome,
+      statusCode,
+    });
+  }
+}
 // =====================================
 // SINGLE-FLIGHT REFRESH
 // =====================================

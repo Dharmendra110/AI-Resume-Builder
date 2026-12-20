@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { Award } from "lucide-react";
 
 import Input from "../../common/Input.jsx";
@@ -127,4 +128,4 @@ const CertificationsForm = () => {
   );
 };
 
-export default CertificationsForm;
+export default memo(CertificationsForm);

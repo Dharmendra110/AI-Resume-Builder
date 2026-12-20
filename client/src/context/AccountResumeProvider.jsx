@@ -1,17 +1,17 @@
-import ResumeProvider from "./ResumeContext.jsx";
+import { Fragment } from "react";
+import { useSelector } from "react-redux";
+import { selectAuthUserId } from "../features/auth/authSelectors.js";
+import { selectResumeEpoch } from "../features/resumes/resumeScope.js";
 
-import TemplateProvider from "./TemplateContext.jsx";
-
-import useAuth from "../hooks/useAuth.js";
-
-const AccountResumeProvider = ({ children }) => {
-  const { user } = useAuth();
+// Retain account-keyed route cleanup without allocating a placeholder draft
+// around every page. BuilderPage owns the actual editor provider.
+export default function AccountResumeProvider({ children }) {
+  const userId = useSelector(selectAuthUserId);
+  const epoch = useSelector(selectResumeEpoch);
 
   return (
-    <ResumeProvider key={user?.id ?? "guest"} persistence="cloud">
-      <TemplateProvider>{children}</TemplateProvider>
-    </ResumeProvider>
+    <Fragment key={JSON.stringify([userId, epoch])}>
+      {children}
+    </Fragment>
   );
-};
-
-export default AccountResumeProvider;
+}

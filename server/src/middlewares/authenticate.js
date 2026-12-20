@@ -23,7 +23,9 @@ export async function authenticate(req, _res, next) {
       userId: payload.sub,
       revokedAt: null,
       expiresAt: { $gt: new Date() },
-    }).select("_id"),
+    })
+      .select("_id")
+      .lean(),
 
     User.findOne({
       _id: payload.sub,

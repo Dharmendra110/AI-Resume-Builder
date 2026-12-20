@@ -1,20 +1,26 @@
-import useResume from "../../../hooks/useResume.js";
+import { memo } from "react";
+import {
+  useEditorField,
+  useEditorCommands,
+} from "../../../hooks/useEditorState.js";
 
 import AIDescriptionField from "../fields/AIDescriptionField.jsx";
 
 import { FORM_LIMITS } from "../../../constants/formOptions.js";
 
 const SummaryForm = () => {
-  const { resume, updateSummary } = useResume();
+  const summary = useEditorField("summary");
+  const resumeType = useEditorField("resumeType");
+  const { updateSummary } = useEditorCommands();
 
-  const isFresher = resume.resumeType === "fresher";
+  const isFresher = resumeType === "fresher";
 
   return (
     <div className="space-y-5">
       <AIDescriptionField
         section="summary"
         label="Professional Summary"
-        value={resume.summary}
+        value={summary}
         onChange={updateSummary}
         rows={8}
         maxLength={FORM_LIMITS.summaryLength}
@@ -55,4 +61,4 @@ const SummaryForm = () => {
   );
 };
 
-export default SummaryForm;
+export default memo(SummaryForm);

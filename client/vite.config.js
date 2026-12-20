@@ -1,28 +1,43 @@
-import {
-  defineConfig,
-} from "vite";
+import { defineConfig, loadEnv } from "vite";
 
-import react
-  from "@vitejs/plugin-react";
+import react from "@vitejs/plugin-react";
 
-import tailwindcss
-  from "@tailwindcss/vite";
+import tailwindcss from "@tailwindcss/vite";
 
-export default defineConfig({
-  plugins: [
-    react(),
-    tailwindcss(),
-  ],
+import { seoAssetsPlugin } from "./scripts/seoAssets.js";
 
-  server: {
-    port: 5173,
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "VITE_");
 
-    strictPort: true,
-  },
+  const isolated = process.env.E2E_ISOLATED === "true";
 
-  build: {
-    target: "es2022",
+  if (
+    isolated &&
+    (!process.env.VITE_API_URL ||
+      process.env.E2E_API_URL !== `${process.env.VITE_API_URL}/api/v1`)
+  ) {
+    throw new Error("Invalid isolated API configuration.");
+  }
 
-    sourcemap: false,
-  },
+  return {
+    plugins: [react(), tailwindcss(), seoAssetsPlugin(env.VITE_SITE_URL)],
+
+    server: {
+      port: 5173,
+
+      strictPort: true,
+    },
+
+    build: {
+      target: "es2022",
+
+      sourcemap: false,
+
+      manifest: true,
+
+      outDir: isolated ? "dist-isolated" : "dist",
+
+      emptyOutDir: true,
+    },
+  };
 });

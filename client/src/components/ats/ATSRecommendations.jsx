@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { AlertCircle, Sparkles, CheckCircle2 } from "lucide-react";
 
 import Button from "../common/Button.jsx";
@@ -119,4 +120,4 @@ const ATSRecommendations = ({
   );
 };
 
-export default ATSRecommendations;
+export default memo(ATSRecommendations);

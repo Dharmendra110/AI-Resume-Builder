@@ -1,9 +1,6 @@
 import mongoose from "mongoose";
 
-import {
-  SCHEMA_VERSION,
-  DATABASE_LIMITS,
-} from "../constants/database.js";
+import { SCHEMA_VERSION, DATABASE_LIMITS } from "../constants/database.js";
 
 import {
   RESUME_TYPES,
@@ -19,44 +16,29 @@ import {
   textField,
 } from "../utils/schemaUtils.js";
 
-import {
-  hasUniqueValues,
-} from "../validators/schemaValidators.js";
-
+import { hasUniqueValues } from "../validators/schemaValidators.js";
 
 // Embedded schemas
 
-import personalInfoSchema
-  from "./schemas/personalInfoSchema.js";
+import personalInfoSchema from "./schemas/personalInfoSchema.js";
 
-import educationSchema
-  from "./schemas/educationSchema.js";
+import educationSchema from "./schemas/educationSchema.js";
 
-import experienceSchema
-  from "./schemas/experienceSchema.js";
+import experienceSchema from "./schemas/experienceSchema.js";
 
-import projectSchema
-  from "./schemas/projectSchema.js";
+import projectSchema from "./schemas/projectSchema.js";
 
-import skillsSchema
-  from "./schemas/skillsSchema.js";
+import skillsSchema from "./schemas/skillsSchema.js";
 
-import certificationSchema
-  from "./schemas/certificationSchema.js";
+import certificationSchema from "./schemas/certificationSchema.js";
 
-import achievementSchema
-  from "./schemas/achievementSchema.js";
+import achievementSchema from "./schemas/achievementSchema.js";
 
-import languageSchema
-  from "./schemas/languageSchema.js";
+import languageSchema from "./schemas/languageSchema.js";
 
-import customizationSchema
-  from "./schemas/customizationSchema.js";
+import customizationSchema from "./schemas/customizationSchema.js";
 
-
-const { Schema, model } =
-  mongoose;
-
+const { Schema, model } = mongoose;
 
 const resumeSchema = new Schema(
   {
@@ -90,7 +72,6 @@ const resumeSchema = new Schema(
       required: true,
     },
 
-
     // =================================
     // RESUME INFORMATION
     // =================================
@@ -104,11 +85,9 @@ const resumeSchema = new Schema(
 
       minlength: 1,
 
-      maxlength:
-        DATABASE_LIMITS.resumeTitle,
+      maxlength: DATABASE_LIMITS.resumeTitle,
 
-      default:
-        "Untitled Resume",
+      default: "Untitled Resume",
     },
 
     resumeType: {
@@ -120,7 +99,6 @@ const resumeSchema = new Schema(
 
       default: "fresher",
     },
-
 
     // =================================
     // 1. PERSONAL INFORMATION
@@ -134,52 +112,43 @@ const resumeSchema = new Schema(
       default: () => ({}),
     },
 
-
     // =================================
     // 2. PROFESSIONAL SUMMARY
     // =================================
 
     summary: textField({
-      maxLength:
-        DATABASE_LIMITS.summary,
+      maxLength: DATABASE_LIMITS.summary,
     }),
-
 
     // =================================
     // 3. EDUCATION
     // =================================
 
-    education:
-      documentArrayField(
-        educationSchema,
+    education: documentArrayField(
+      educationSchema,
 
-        DATABASE_LIMITS.education
-      ),
-
+      DATABASE_LIMITS.education,
+    ),
 
     // =================================
     // 4. EXPERIENCE
     // =================================
 
-    experience:
-      documentArrayField(
-        experienceSchema,
+    experience: documentArrayField(
+      experienceSchema,
 
-        DATABASE_LIMITS.experience
-      ),
-
+      DATABASE_LIMITS.experience,
+    ),
 
     // =================================
     // 5. PROJECTS
     // =================================
 
-    projects:
-      documentArrayField(
-        projectSchema,
+    projects: documentArrayField(
+      projectSchema,
 
-        DATABASE_LIMITS.projects
-      ),
-
+      DATABASE_LIMITS.projects,
+    ),
 
     // =================================
     // 6. SKILLS
@@ -193,42 +162,35 @@ const resumeSchema = new Schema(
       default: () => ({}),
     },
 
-
     // =================================
     // 7. CERTIFICATIONS
     // =================================
 
-    certifications:
-      documentArrayField(
-        certificationSchema,
+    certifications: documentArrayField(
+      certificationSchema,
 
-        DATABASE_LIMITS.certifications
-      ),
-
+      DATABASE_LIMITS.certifications,
+    ),
 
     // =================================
     // 8. ACHIEVEMENTS
     // =================================
 
-    achievements:
-      documentArrayField(
-        achievementSchema,
+    achievements: documentArrayField(
+      achievementSchema,
 
-        DATABASE_LIMITS.achievements
-      ),
-
+      DATABASE_LIMITS.achievements,
+    ),
 
     // =================================
     // 9. LANGUAGES
     // =================================
 
-    languages:
-      documentArrayField(
-        languageSchema,
+    languages: documentArrayField(
+      languageSchema,
 
-        DATABASE_LIMITS.languages
-      ),
-
+      DATABASE_LIMITS.languages,
+    ),
 
     // =================================
     // TEMPLATE
@@ -244,7 +206,6 @@ const resumeSchema = new Schema(
       default: "classic",
     },
 
-
     // =================================
     // CUSTOMIZATION
     // =================================
@@ -255,12 +216,9 @@ const resumeSchema = new Schema(
       required: true,
 
       default: function () {
-        return getTemplateCustomization(
-          this.template
-        );
+        return getTemplateCustomization(this.template);
       },
     },
-
 
     // =================================
     // SECTION ORDER
@@ -276,40 +234,30 @@ const resumeSchema = new Schema(
       ],
 
       default: function () {
-        return getDefaultSectionOrder(
-          this.resumeType
-        );
+        return getDefaultSectionOrder(this.resumeType);
       },
 
       validate: [
         {
           validator: (sections) =>
-            sections.length ===
-            RESUME_SECTION_IDS.length,
+            sections.length === RESUME_SECTION_IDS.length,
 
-          message:
-            "Section order must contain all resume sections.",
+          message: "Section order must contain all resume sections.",
         },
 
         {
-          validator:
-            hasUniqueValues,
+          validator: hasUniqueValues,
 
-          message:
-            "Duplicate sections are not allowed.",
+          message: "Duplicate sections are not allowed.",
         },
 
         {
-          validator: (sections) =>
-            sections[0] ===
-            "personalInfo",
+          validator: (sections) => sections[0] === "personalInfo",
 
-          message:
-            "Personal information must be the first section.",
+          message: "Personal information must be the first section.",
         },
       ],
     },
-
 
     // =================================
     // SECTION VISIBILITY
@@ -328,25 +276,18 @@ const resumeSchema = new Schema(
 
       validate: [
         {
-          validator:
-            hasUniqueValues,
+          validator: hasUniqueValues,
 
-          message:
-            "Duplicate hidden sections are not allowed.",
+          message: "Duplicate hidden sections are not allowed.",
         },
 
         {
-          validator: (sections) =>
-            !sections.includes(
-              "personalInfo"
-            ),
+          validator: (sections) => !sections.includes("personalInfo"),
 
-          message:
-            "Personal information cannot be hidden.",
+          message: "Personal information cannot be hidden.",
         },
       ],
     },
-
 
     // =================================
     // DASHBOARD METADATA
@@ -382,11 +323,9 @@ const resumeSchema = new Schema(
       transform(doc, ret) {
         ret.id = ret.clientId;
 
-        ret.serverId =
-          String(ret._id);
+        ret.serverId = String(ret._id);
 
-        ret.revision =
-          ret.__v ?? 0;
+        ret.revision = ret.__v ?? 0;
 
         delete ret._id;
 
@@ -399,9 +338,8 @@ const resumeSchema = new Schema(
         return ret;
       },
     },
-  }
+  },
 );
-
 
 // =====================================
 // DATABASE INDEXES
@@ -417,11 +355,9 @@ resumeSchema.index(
   },
 
   {
-    name:
-      "user_recent_resumes",
-  }
+    name: "user_recent_resumes",
+  },
 );
-
 
 // Prevent duplicate LocalStorage imports
 
@@ -435,11 +371,9 @@ resumeSchema.index(
   {
     unique: true,
 
-    name:
-      "unique_user_client_resume",
-  }
+    name: "unique_user_client_resume",
+  },
 );
-
 
 // Filter favorite resumes efficiently
 
@@ -453,73 +387,69 @@ resumeSchema.index(
   },
 
   {
-    name:
-      "user_favorite_resumes",
-  }
+    name: "user_favorite_resumes",
+  },
 );
 
+// Phase 12: match the stable dashboard sort, including its tie-breaker.
+// Keep existing indexes until production query plans confirm redundancy.
+resumeSchema.index(
+  { userId: 1, updatedAt: -1, _id: -1 },
+  { name: "user_recent_stable_v2" },
+);
+resumeSchema.index(
+  { userId: 1, isFavorite: 1, updatedAt: -1, _id: -1 },
+  { name: "user_favorite_stable_v2" },
+);
+resumeSchema.index(
+  { userId: 1, resumeType: 1, updatedAt: -1, _id: -1 },
+  { name: "user_type_stable_v2" },
+);
+resumeSchema.index(
+  { userId: 1, title: 1, _id: 1 },
+  { name: "user_title_stable_v2" },
+);
 
 // =====================================
 // VIRTUAL PROPERTIES
 // =====================================
 
-resumeSchema.virtual("totalSkills")
-  .get(function () {
-    const skills = [
-      ...(this.skills?.technical ?? []),
+resumeSchema.virtual("totalSkills").get(function () {
+  const skills = [
+    ...(this.skills?.technical ?? []),
 
-      ...(this.skills?.soft ?? []),
+    ...(this.skills?.soft ?? []),
 
-      ...(this.skills?.tools ?? []),
-    ];
+    ...(this.skills?.tools ?? []),
+  ];
 
-    return new Set(
-      skills.map(
-        (skill) =>
-          skill.toLowerCase()
-      )
-    ).size;
-  });
+  return new Set(skills.map((skill) => skill.toLowerCase())).size;
+});
 
+resumeSchema.virtual("totalProjects").get(function () {
+  return this.projects.filter((project) =>
+    Boolean(
+      project.title || project.description || project.technologies?.length,
+    ),
+  ).length;
+});
 
-resumeSchema.virtual("totalProjects")
-  .get(function () {
-    return this.projects.filter(
-      (project) =>
-        Boolean(
-          project.title ||
-          project.description ||
-          project.technologies?.length
-        )
-    ).length;
-  });
-
-
-resumeSchema.virtual("visibleSections")
-  .get(function () {
-    return this.sectionOrder.filter(
-      (section) =>
-        !this.hiddenSections.includes(
-          section
-        )
-    );
-  });
-
+resumeSchema.virtual("visibleSections").get(function () {
+  return this.sectionOrder.filter(
+    (section) => !this.hiddenSections.includes(section),
+  );
+});
 
 // =====================================
 // QUERY HELPERS
 // =====================================
 
-resumeSchema.query.byOwner =
-  function (userId) {
-    return this.where({
-      userId,
-    });
-  };
+resumeSchema.query.byOwner = function (userId) {
+  return this.where({
+    userId,
+  });
+};
 
-
-const Resume =
-  mongoose.models.Resume ||
-  model("Resume", resumeSchema);
+const Resume = mongoose.models.Resume || model("Resume", resumeSchema);
 
 export default Resume;

@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { Check, AlertCircle } from "lucide-react";
 
 const SkillGroup = ({ title, values = [], matched = false }) => (
@@ -103,4 +104,4 @@ const ATSKeywordPanel = ({ analysis }) => {
   );
 };
 
-export default ATSKeywordPanel;
+export default memo(ATSKeywordPanel);

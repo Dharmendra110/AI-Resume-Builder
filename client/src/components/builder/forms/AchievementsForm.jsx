@@ -1,6 +1,5 @@
-import {
-  Trophy,
-} from "lucide-react";
+import { memo } from "react";
+import { Trophy } from "lucide-react";
 
 import Input from "../../common/Input.jsx";
 import { FORM_LIMITS } from "../../../constants/formOptions.js";
@@ -21,23 +20,15 @@ const rules = {
   },
 };
 
-const AchievementFields = ({
-  item,
-  onUpdate,
-}) => {
-  const {
-    touch,
-    getError,
-  } = useFormValidation(item, rules);
+const AchievementFields = ({ item, onUpdate }) => {
+  const { touch, getError } = useFormValidation(item, rules);
 
   const bindField = (name) => ({
     value: item[name] ?? "",
 
-    required:
-      rules[name]?.required ?? false,
+    required: rules[name]?.required ?? false,
 
-    maxLength:
-      rules[name]?.maxLength,
+    maxLength: rules[name]?.maxLength,
 
     error: getError(name),
 
@@ -51,7 +42,6 @@ const AchievementFields = ({
 
   return (
     <>
-
       <Input
         {...bindField("title")}
         label="Achievement / Award Title"
@@ -78,7 +68,7 @@ const AchievementFields = ({
         section="achievements"
         label="Achievement Description"
         value={item.description}
-       maxLength={FORM_LIMITS.descriptionLength}
+        maxLength={FORM_LIMITS.descriptionLength}
         rows={4}
         placeholder="Describe the award, accomplishment or recognition..."
         onChange={(description) =>
@@ -87,7 +77,6 @@ const AchievementFields = ({
           })
         }
       />
-
     </>
   );
 };
@@ -102,13 +91,10 @@ const AchievementsForm = () => {
       emptyIcon={<Trophy size={28} />}
       getSubtitle={(item) => item.title}
       renderItem={(item, onUpdate) => (
-        <AchievementFields
-          item={item}
-          onUpdate={onUpdate}
-        />
+        <AchievementFields item={item} onUpdate={onUpdate} />
       )}
     />
   );
 };
 
-export default AchievementsForm;
+export default memo(AchievementsForm);

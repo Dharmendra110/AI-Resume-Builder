@@ -1,68 +1,38 @@
-import {
-  useState,
-} from "react";
+import { useCallback, useState } from "react";
+import { validateField } from "../utils/formValidation.js";
 
-import {
-  validateField,
-} from "../utils/formValidation.js";
-
-const useFormValidation = (
-  values,
-  rules
-) => {
-  const [touched, setTouched] =
-    useState({});
-
-  const touch = (name) => {
-    setTouched((previous) => ({
-      ...previous,
-      [name]: true,
-    }));
-  };
-
-  const getError = (name) => {
-    if (!touched[name]) return "";
-
-    return validateField(
-      values[name],
-      rules[name]
+export default function useFormValidation(values, rules) {
+  const [touched, setTouched] = useState({});
+  const touch = useCallback((name) => {
+    setTouched((previous) =>
+      previous[name] ? previous : { ...previous, [name]: true },
     );
-  };
+  }, []);
 
-  const validateAll = () => {
+  const getError = useCallback(
+    (name) => {
+      if (!touched[name]) return "";
+      return validateField(values[name], rules[name]);
+    },
+    [touched, values, rules],
+  );
+
+  const validateAll = useCallback(() => {
     const errors = {};
-
-    for (const name of Object.keys(rules)) {
-      const error = validateField(
-        values[name],
-        rules[name]
-      );
-
-      if (error) {
-        errors[name] = error;
-      }
+    const names = Object.keys(rules);
+    for (const name of names) {
+      const error = validateField(values[name], rules[name]);
+      if (error) errors[name] = error;
     }
-
-    setTouched(
-      Object.fromEntries(
-        Object.keys(rules).map(
-          (name) => [name, true]
-        )
-      )
+    setTouched((previous) =>
+      names.every((name) => previous[name])
+        ? previous
+        : {
+            ...previous,
+            ...Object.fromEntries(names.map((name) => [name, true])),
+          },
     );
-
-    return {
-      valid: Object.keys(errors).length === 0,
-      errors,
-    };
-  };
-
-  return {
-    touched,
-    touch,
-    getError,
-    validateAll,
-  };
-};
-
-export default useFormValidation;
+    return { valid: Object.keys(errors).length === 0, errors };
+  }, [values, rules]);
+  return { touched, touch, getError, validateAll };
+}

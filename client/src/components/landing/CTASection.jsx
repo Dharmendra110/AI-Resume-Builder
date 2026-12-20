@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router";
 
-import useAuth from "../../hooks/useAuth.js";
+import { useSelector } from "react-redux";
+import { selectIsAuthenticated } from "../../features/auth/authSelectors.js";
 
 import { ArrowRight, Sparkles } from "lucide-react";
 
@@ -10,7 +11,7 @@ import Button from "../common/Button.jsx";
 const CTASection = () => {
   const navigate = useNavigate();
 
-  const { isAuthenticated } = useAuth();
+  const isAuthenticated = useSelector(selectIsAuthenticated);
 
   return (
     <section className="bg-white py-16 sm:py-24">

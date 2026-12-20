@@ -1,17 +1,30 @@
 # Dependencies
+
 node_modules/
 
-# Environment and secrets
+# Environment variables and secrets
+
 .env
 .env.*
 !.env.example
 
+*.pem
+*.key
+*.p12
+*.pfx
+
+credentials.json
+secrets.json
+
 # Production builds
+
 dist/
 build/
 dist-ssr/
+dist-isolated/
 
-# Testing
+# Testing and coverage
+
 coverage/
 playwright-report/
 test-results/
@@ -20,25 +33,41 @@ playwright/.auth/
 artifacts/
 
 # Deployment
+
 .vercel/
 
+# Performance and Lighthouse reports
+
+/client/performance-results/
+/client/performance-report/
+/client/lighthouse-report/
+/client/.lighthouseci/
+/server/performance-results/
+/performance-baseline/
+
 # Logs
+
 logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
+yarn-error.log*
 pnpm-debug.log*
 
-# IDE
+# IDE configuration
+
 .vscode/
 !.vscode/extensions.json
 .idea/
 
-# Operating system
+# Operating system files
+
 .DS_Store
 Thumbs.db
+Desktop.ini
 
 # Temporary files
+
 *.swp
 *.swo
 *.tmp

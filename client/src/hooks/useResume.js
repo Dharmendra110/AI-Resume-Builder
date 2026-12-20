@@ -1,19 +1,28 @@
-import { useContext } from "react";
-
+import { useContext, useMemo } from "react";
+import { toLegacyResume } from "../utils/legacyResume.js";
+import { EditorLocalSaveContext } from "../features/editor/editorScopeContext.js";
 import {
-  ResumeContext,
-} from "../context/resumeContextValue.js";
+  useEditorResume, useEditorScope, useEditorCommands,
+} from "./useEditorState.js";
 
-const useResume = () => {
-  const context = useContext(ResumeContext);
+// Compatibility hook. New forms should subscribe to narrow editor selectors.
+export default function useResume() {
+  const resume = useEditorResume();
+  const { persistence } = useEditorScope();
+  const commands = useEditorCommands();
+  const save = useContext(EditorLocalSaveContext);
 
-  if (!context) {
-    throw new Error(
-      "useResume must be used within ResumeProvider"
-    );
-  }
+  const resumeData = useMemo(() => resume ? toLegacyResume(resume) : null, [resume]);
 
-  return context;
-};
-
-export default useResume;
+  return useMemo(() => ({
+    ...commands,
+    ...save,
+    persistence,
+    isCloud: persistence === "cloud",
+    resume,
+    resumeData,
+    resumeType: resume?.resumeType,
+    template: resume?.template,
+    customization: resume?.customization,
+  }), [commands, save, persistence, resume, resumeData]);
+}

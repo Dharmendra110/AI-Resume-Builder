@@ -1,14 +1,17 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { useSelector } from "react-redux";
+import { skipToken } from "@reduxjs/toolkit/query";
 
-import useAuth from "./useAuth.js";
-
+import { useListCloudResumesQuery } from "../features/resumes/resumeApi.js";
 import {
-  listResumesAPI,
-  createResumeAPI,
-  deleteResumeAPI,
-  duplicateResumeAPI,
-  favoriteResumeAPI,
-} from "../services/resumeService.js";
+  selectResumeAccountId,
+  selectResumeEpoch,
+} from "../features/resumes/resumeScope.js";
+import {
+  selectPageResumes,
+  toResumeError,
+} from "../features/resumes/resumeCache.js";
+import useCloudResumeCommands from "./useCloudResumeCommands.js";
 
 const DEFAULT_QUERY = {
   page: 1,
@@ -19,178 +22,138 @@ const DEFAULT_QUERY = {
   sort: "recent",
 };
 
-const useRemoteResumes = () => {
-  const { user } = useAuth();
-  const mutationRef = useRef(false);
-  const userId = user?.id;
+export default function useRemoteResumes() {
+  const accountId = useSelector(selectResumeAccountId);
+  const epoch = useSelector(selectResumeEpoch);
+  const commands = useCloudResumeCommands();
 
   const [query, setQuery] = useState(DEFAULT_QUERY);
-
   const [debouncedSearch, setDebouncedSearch] = useState("");
-
-  const [reloadKey, setReloadKey] = useState(0);
-
-  const [result, setResult] = useState({
-    owner: null,
-    resumes: [],
-    meta: null,
-  });
-
-  const [loading, setLoading] = useState(true);
-
   const [mutating, setMutating] = useState(false);
+  const [actionError, setActionError] = useState("");
+  const mutationRef = useRef(false);
 
-  const [error, setError] = useState("");
+  const search = query.search.trim();
+  const debouncing = search !== debouncedSearch;
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(query.search);
-    }, 350);
+    const timer = setTimeout(() => setDebouncedSearch(search), 350);
 
     return () => clearTimeout(timer);
-  }, [query.search]);
+  }, [search]);
 
-  const { page, limit, type, favorite, sort } = query;
-
-  useEffect(() => {
-    if (!userId) {
-      return;
-    }
-
-    const controller = new AbortController();
-
-    let active = true;
-
-    async function load() {
-      setLoading(true);
-      setError("");
-
-      try {
-        const data = await listResumesAPI(
-          {
-            page,
-            limit,
-            search: debouncedSearch,
-            type,
-            favorite,
-            sort,
-          },
-          {
-            signal: controller.signal,
-            expectedAccountId: userId,
-          },
-        );
-
-        if (!active) return;
-
-        setResult({
-          owner: userId,
-          ...data,
-        });
-      } catch (err) {
-        if (active && err.name !== "AbortError") {
-          setError(err.message);
+  // During typing don't request page 1 using the previous search term.
+  const scopeReady = Boolean(accountId && Number.isSafeInteger(epoch));
+  const args =
+    scopeReady && !debouncing
+      ? {
+          scope: { accountId, epoch },
+          query: { ...query, search: debouncedSearch },
         }
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
-      }
-    }
+      : skipToken;
 
-    load();
+  const { currentData, isFetching, isError, error, refetch, isUninitialized } =
+    useListCloudResumesQuery(args, {
+      refetchOnMountOrArgChange: 15,
+    });
 
-    return () => {
-      active = false;
-      controller.abort();
-    };
-  }, [userId, page, limit, type, favorite, sort, debouncedSearch, reloadKey]);
+  const page = args === skipToken ? undefined : currentData;
+  const resumes = useMemo(() => selectPageResumes(page), [page]);
 
   const reload = useCallback(() => {
-    setReloadKey((value) => value + 1);
-  }, []);
+    setActionError("");
 
-  function changeFilter(key, value) {
+    if (!isUninitialized) return refetch();
+  }, [isUninitialized, refetch]);
+
+  const changeFilter = useCallback((key, value) => {
+    setActionError("");
+
     setQuery((previous) => ({
       ...previous,
       [key]: value,
-
-      ...(key !== "page" && {
-        page: 1,
-      }),
+      ...(key !== "page" && { page: 1 }),
     }));
-  }
+  }, []);
 
-  async function mutate(action) {
+  const mutate = useCallback(async (action) => {
     if (mutationRef.current) {
       throw new Error("Another resume operation is already running.");
     }
 
     mutationRef.current = true;
-
     setMutating(true);
-    setError("");
+    setActionError("");
 
     try {
-      const data = await action();
+      // RTK Query invalidation performs the refresh automatically.
+      return await action();
+    } catch (error) {
+      setActionError(error.message || "Resume operation failed.");
 
-      reload();
-
-      return data;
-    } catch (err) {
-      setError(err.message || "Resume operation failed.");
-
-      throw err;
+      throw error;
     } finally {
       mutationRef.current = false;
-
       setMutating(false);
     }
-  }
+  }, []);
+
+  const create = useCallback(
+    (resume) => mutate(() => commands.createCloudResume(resume)),
+    [commands, mutate],
+  );
+
+  const rename = useCallback(
+    (resume, title) =>
+      mutate(() =>
+        commands.updateCloudResume(resume.id, { title }, resume.revision),
+      ),
+    [commands, mutate],
+  );
+
+  const remove = useCallback(
+    (resume) =>
+      mutate(() => commands.deleteCloudResume(resume.id, resume.revision)),
+    [commands, mutate],
+  );
+
+  const duplicate = useCallback(
+    (resume) => mutate(() => commands.duplicateCloudResume(resume.id)),
+    [commands, mutate],
+  );
+
+  const favorite = useCallback(
+    (resume) =>
+      mutate(() =>
+        commands.favoriteCloudResume(
+          resume.id,
+          !resume.isFavorite,
+          resume.revision,
+        ),
+      ),
+    [commands, mutate],
+  );
 
   return {
     query,
-
-    resumes: result.owner === userId ? result.resumes : [],
-
-    meta: result.owner === userId ? result.meta : null,
-
-    loading: loading || (!error && result.owner !== userId),
-
+    resumes,
+    meta: page?.meta ?? null,
+    loading: debouncing || (isFetching && !page),
+    refreshing: isFetching && Boolean(page),
     mutating,
-    error,
-
+    error:
+      actionError ||
+      (!scopeReady
+        ? "Account scope is unavailable. Verify your session."
+        : isError
+          ? toResumeError(error).message
+          : ""),
     changeFilter,
     reload,
-
-    create: (resume) =>
-      mutate(() =>
-        createResumeAPI(resume, {
-          expectedAccountId: userId,
-        }),
-      ),
-
-    remove: (resume) =>
-      mutate(() =>
-        deleteResumeAPI(resume.id, resume.revision, {
-          expectedAccountId: userId,
-        }),
-      ),
-
-    duplicate: (resume) =>
-      mutate(() =>
-        duplicateResumeAPI(resume.id, undefined, {
-          expectedAccountId: userId,
-        }),
-      ),
-
-    favorite: (resume) =>
-      mutate(() =>
-        favoriteResumeAPI(resume.id, !resume.isFavorite, resume.revision, {
-          expectedAccountId: userId,
-        }),
-      ),
+    create,
+    rename,
+    remove,
+    duplicate,
+    favorite,
   };
-};
-
-export default useRemoteResumes;
+}

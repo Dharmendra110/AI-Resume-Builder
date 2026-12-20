@@ -13,8 +13,7 @@ import Loader from "../components/common/Loader.jsx";
 
 import { createSampleResume } from "../utils/sampleResume.js";
 
-import { getResumeAPI } from "../services/resumeService.js";
-
+import useCloudResumeCommands from "../hooks/useCloudResumeCommands.js";
 import useAuth from "../hooks/useAuth.js";
 
 import {
@@ -31,6 +30,7 @@ import { hasResumeContent } from "../utils/resumeUtils.js";
 
 const TemplatesWorkspace = ({ resumeId, initialResumeType }) => {
   const navigate = useNavigate();
+  const { getCloudResume, updateCloudResume } = useCloudResumeCommands();
 
   const { user } = useAuth();
 
@@ -57,7 +57,8 @@ const TemplatesWorkspace = ({ resumeId, initialResumeType }) => {
 
     let active = true;
 
-    getResumeAPI(resumeId, {
+    getCloudResume(resumeId, {
+      expectedAccountId: user.id,
       signal: controller.signal,
     })
       .then((saved) => {
@@ -85,7 +86,7 @@ const TemplatesWorkspace = ({ resumeId, initialResumeType }) => {
       active = false;
       controller.abort();
     };
-  }, [resumeId, user?.id, reloadKey]);
+  }, [resumeId, user?.id, reloadKey, getCloudResume]);
 
   const existingResume = state.resume;
 
@@ -110,11 +111,16 @@ const TemplatesWorkspace = ({ resumeId, initialResumeType }) => {
 
         const updated = await applyTemplateToResume(
           existingResume,
+
           template.id,
+
           options,
+
           {
             expectedAccountId: user.id,
           },
+
+          updateCloudResume,
         );
 
         navigate(getBuilderUrl(updated));

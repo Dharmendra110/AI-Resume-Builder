@@ -28,6 +28,7 @@ const CloudResumeCard = ({
   busy = false,
 
   onEdit,
+  onRename,
   onATS,
   onDuplicate,
   onFavorite,
@@ -118,6 +119,16 @@ const CloudResumeCard = ({
       {/* Secondary Actions */}
 
       <div className="mt-3 flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
+        <Button
+          variant="ghost"
+          size="icon"
+          disabled={busy}
+          aria-label={`Rename ${resume.title}`}
+          title="Rename resume"
+          onClick={() => onRename(resume)}
+        >
+          <Pencil size={17} />
+        </Button>
         <Button
           variant="ghost"
           size="icon"

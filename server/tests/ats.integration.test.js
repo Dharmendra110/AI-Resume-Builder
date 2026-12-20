@@ -1,8 +1,4 @@
-import {
-  test,
-  before,
-  after,
-} from "node:test";
+import { test, before, after } from "node:test";
 
 import assert from "node:assert/strict";
 
@@ -10,66 +6,46 @@ import mongoose from "mongoose";
 
 import request from "supertest";
 
-import {
-  MongoMemoryServer,
-} from "mongodb-memory-server";
+import { MongoMemoryServer } from "mongodb-memory-server";
 
-import {
-  randomUUID,
-  randomBytes,
-} from "node:crypto";
+import { randomUUID, randomBytes } from "node:crypto";
 
 let mongo;
 let app;
 let models;
 
-const origin =
-  "http://localhost:5173";
+const origin = "http://localhost:5173";
 
-const write = req =>
-  req
-    .set("Origin", origin)
-    .set(
-      "X-CSRF-Token",
-      "resume-app"
-    );
+const write = (req) =>
+  req.set("Origin", origin).set("X-CSRF-Token", "resume-app");
 
 before(async () => {
-  mongo =
-    await MongoMemoryServer.create();
+  mongo = await MongoMemoryServer.create();
 
   process.env.NODE_ENV = "test";
 
-  process.env.MONGODB_URI =
-    mongo.getUri();
+  process.env.MONGODB_URI = mongo.getUri();
 
-  process.env.CLIENT_ORIGINS =
-    origin;
+  process.env.CLIENT_ORIGINS = origin;
 
-  process.env.JWT_ACCESS_SECRET =
-    randomBytes(64).toString("hex");
+  process.env.JWT_ACCESS_SECRET = randomBytes(64).toString("hex");
 
-  process.env.JWT_REFRESH_SECRET =
-    randomBytes(64).toString("hex");
+  process.env.JWT_REFRESH_SECRET = randomBytes(64).toString("hex");
 
   process.env.COOKIE_SECURE = "false";
 
   process.env.COOKIE_SAME_SITE = "lax";
 
   process.env.AI_ENABLED = "false";
+  process.env.ATS_RATE_LIMIT_MAX = "1000";
 
-  const appModule =
-    await import("../src/app.js");
+  const appModule = await import("../src/app.js");
 
   app = appModule.default;
 
-  models = await import(
-    "../src/models/index.js"
-  );
+  models = await import("../src/models/index.js");
 
-  await mongoose.connect(
-    mongo.getUri()
-  );
+  await mongoose.connect(mongo.getUri());
 
   await Promise.all([
     models.User.createIndexes(),
@@ -89,78 +65,47 @@ after(async () => {
 });
 
 async function createUser() {
-  const agent =
-    request.agent(app);
+  const agent = request.agent(app);
 
-  const response =
-    await write(
-      agent.post(
-        "/api/v1/auth/register"
-      )
-    ).send({
-      name: "ATS Test User",
+  const response = await write(agent.post("/api/v1/auth/register")).send({
+    name: "ATS Test User",
 
-      email:
-        `${randomUUID()}@example.com`,
+    email: `${randomUUID()}@example.com`,
 
-      password:
-        "ExamplePassword123!",
-    });
+    password: "ExamplePassword123!",
+  });
 
-  assert.equal(
-    response.status,
-    201
-  );
+  assert.equal(response.status, 201);
 
   return agent;
 }
 
 async function createResume(agent) {
-  const response =
-    await write(
-      agent.post(
-        "/api/v1/resumes"
-      )
-    ).send({
-      title: "Developer Resume",
+  const response = await write(agent.post("/api/v1/resumes")).send({
+    title: "Developer Resume",
 
-      resumeType: "fresher",
+    resumeType: "fresher",
 
-      personalInfo: {
-        fullName: "ATS Test User",
-        jobTitle: "React Developer",
-      },
+    personalInfo: {
+      fullName: "ATS Test User",
+      jobTitle: "React Developer",
+    },
 
-      skills: {
-        technical: [
-          "React",
-          "JavaScript",
-        ],
-      },
-    });
+    skills: {
+      technical: ["React", "JavaScript"],
+    },
+  });
 
-  assert.equal(
-    response.status,
-    201
-  );
+  assert.equal(response.status, 201);
 
   return response.body.data;
 }
 
-async function analyze(
-  agent,
-  resumeId,
-  options = {}
-) {
-  return write(
-    agent.post(
-      "/api/v1/ats/analyze"
-    )
-  ).send({
+async function analyze(agent, resumeId, options = {}) {
+  return write(agent.post("/api/v1/ats/analyze")).send({
     resumeId,
 
-    jobDescription:
-      "Required: React, JavaScript",
+    jobDescription: "Required: React, JavaScript",
 
     includeAI: false,
 
@@ -168,273 +113,184 @@ async function analyze(
   });
 }
 
-test(
-  "anonymous ATS request is rejected",
-  async () => {
-    const response =
-      await analyze(
-        request(app),
-        randomUUID()
-      );
+test("anonymous ATS request is rejected", async () => {
+  const response = await analyze(request(app), randomUUID());
 
-    assert.equal(
-      response.status,
-      401
-    );
-  }
-);
+  assert.equal(response.status, 401);
+});
 
-test(
-  "ATS analysis can run without enabled AI",
-  async () => {
-    const agent = await createUser();
+test("ATS analysis can run without enabled AI", async () => {
+  const agent = await createUser();
 
-    const resume =
-      await createResume(agent);
+  const resume = await createResume(agent);
 
-    const response =
-      await analyze(
-        agent,
-        resume.id
-      );
+  const response = await analyze(agent, resume.id);
 
-    assert.equal(
-      response.status,
-      201
-    );
+  assert.equal(response.status, 201);
 
-    assert.equal(
-      response.body.data
-        .categories.length,
+  assert.equal(
+    response.body.data.categories.length,
 
-      6
-    );
+    6,
+  );
 
-    assert.equal(
-      response.body.meta.aiStatus,
+  assert.equal(
+    response.body.meta.aiStatus,
 
-      "not_requested"
-    );
-  }
-);
+    "not_requested",
+  );
+});
 
-test(
-  "another user cannot analyze a private resume",
-  async () => {
-    const first = await createUser();
+test("another user cannot analyze a private resume", async () => {
+  const first = await createUser();
 
-    const second = await createUser();
+  const second = await createUser();
 
-    const resume =
-      await createResume(first);
+  const resume = await createResume(first);
 
-    const response =
-      await analyze(
-        second,
-        resume.id
-      );
+  const response = await analyze(second, resume.id);
 
-    assert.equal(
-      response.status,
-      404
-    );
-  }
-);
+  assert.equal(response.status, 404);
+});
 
-test(
-  "ATS history is saved and owner-scoped",
-  async () => {
-    const agent = await createUser();
+test("ATS history is saved and owner-scoped", async () => {
+  const agent = await createUser();
 
-    const other = await createUser();
+  const other = await createUser();
 
-    const resume =
-      await createResume(agent);
+  const resume = await createResume(agent);
 
-    const result =
-      await analyze(
-        agent,
-        resume.id
-      );
+  const result = await analyze(agent, resume.id);
 
-    assert.equal(result.status, 201);
+  assert.equal(result.status, 201);
 
-    const history =
-      await agent.get(
-        `/api/v1/ats/history?resumeId=${resume.id}`
-      );
+  const history = await agent.get(`/api/v1/ats/history?resumeId=${resume.id}`);
 
-    assert.equal(history.status, 200);
+  assert.equal(history.status, 200);
 
-    assert.equal(
-      history.body.data.length,
-      1
-    );
+  assert.equal(history.body.data.length, 1);
 
-    const forbidden =
-      await other.get(
-        `/api/v1/ats/${result.body.data.id}`
-      );
+  const forbidden = await other.get(`/api/v1/ats/${result.body.data.id}`);
 
-    assert.equal(
-      forbidden.status,
-      404
-    );
-  }
-);
+  assert.equal(forbidden.status, 404);
+});
 
-test(
-  "identical job configurations can be compared",
-  async () => {
-    const agent = await createUser();
+test("identical job configurations can be compared", async () => {
+  const agent = await createUser();
 
-    const resume =
-      await createResume(agent);
+  const resume = await createResume(agent);
 
-    const first =
-      await analyze(agent, resume.id);
+  const first = await analyze(agent, resume.id);
 
-    const second =
-      await analyze(agent, resume.id);
+  const second = await analyze(agent, resume.id);
 
-    assert.equal(first.status, 201);
-    assert.equal(second.status, 201);
+  assert.equal(first.status, 201);
+  assert.equal(second.status, 201);
 
-    const result =
-      await agent.get(
-        `/api/v1/ats/compare?previousId=${first.body.data.id}&currentId=${second.body.data.id}`
-      );
+  const result = await agent.get(
+    `/api/v1/ats/compare?previousId=${first.body.data.id}&currentId=${second.body.data.id}`,
+  );
 
-    assert.equal(result.status, 200);
+  assert.equal(result.status, 200);
 
-    assert.equal(
-      result.body.data.difference,
-      0
-    );
-  }
-);
+  assert.equal(result.body.data.difference, 0);
+});
 
-test(
-  "different job configurations cannot be compared",
-  async () => {
-    const agent = await createUser();
+test("different job configurations cannot be compared", async () => {
+  const agent = await createUser();
 
-    const resume =
-      await createResume(agent);
+  const resume = await createResume(agent);
 
-    const first =
-      await analyze(
-        agent,
-        resume.id,
+  const first = await analyze(
+    agent,
+    resume.id,
 
-        {
-          jobDescription:
-            "Required: React",
-        }
-      );
+    {
+      jobDescription: "Required: React",
+    },
+  );
 
-    const second =
-      await analyze(
-        agent,
-        resume.id,
+  const second = await analyze(
+    agent,
+    resume.id,
 
-        {
-          jobDescription:
-            "Required: Docker",
-        }
-      );
+    {
+      jobDescription: "Required: Docker",
+    },
+  );
 
-    assert.equal(first.status, 201);
-    assert.equal(second.status, 201);
+  assert.equal(first.status, 201);
+  assert.equal(second.status, 201);
 
-    const result =
-      await agent.get(
-        `/api/v1/ats/compare?previousId=${first.body.data.id}&currentId=${second.body.data.id}`
-      );
+  const result = await agent.get(
+    `/api/v1/ats/compare?previousId=${first.body.data.id}&currentId=${second.body.data.id}`,
+  );
 
-    assert.equal(result.status, 400);
+  assert.equal(result.status, 400);
 
-    assert.equal(
-      result.body.code,
-      "ATS_NOT_COMPARABLE"
-    );
-  }
-);
+  assert.equal(result.body.code, "ATS_NOT_COMPARABLE");
+});
 
-test(
-  "AI failure preserves deterministic analysis",
-  async () => {
-    const agent = await createUser();
+test("AI failure preserves deterministic analysis", async () => {
+  const agent = await createUser();
 
-    const resume =
-      await createResume(agent);
+  const resume = await createResume(agent);
 
-    const response =
-      await analyze(
-        agent,
-        resume.id,
+  const response = await analyze(
+    agent,
+    resume.id,
 
-        {
-          includeAI: true,
-        }
-      );
+    {
+      includeAI: true,
+    },
+  );
 
-    assert.equal(
-      response.status,
-      201
-    );
+  assert.equal(response.status, 201);
 
-    assert.equal(
-      response.body.meta.aiStatus,
-      "unavailable"
-    );
+  assert.equal(response.body.meta.aiStatus, "unavailable");
 
-    assert.equal(
-      typeof response.body.data.score,
-      "number"
-    );
-  }
-);
+  assert.equal(typeof response.body.data.score, "number");
+});
 
-test(
-  "owner can delete an analysis",
-  async () => {
-    const agent = await createUser();
+test("owner can delete an analysis", async () => {
+  const agent = await createUser();
 
-    const resume =
-      await createResume(agent);
+  const resume = await createResume(agent);
 
-    const created =
-      await analyze(
-        agent,
-        resume.id
-      );
+  const created = await analyze(agent, resume.id);
 
-    assert.equal(created.status, 201);
+  assert.equal(created.status, 201);
 
-    const id =
-      created.body.data.id;
+  const id = created.body.data.id;
 
-    const removed =
-      await write(
-        agent.delete(
-          `/api/v1/ats/${id}`
-        )
-      );
+  const removed = await write(agent.delete(`/api/v1/ats/${id}`));
 
-    assert.equal(
-      removed.status,
-      204
-    );
+  assert.equal(removed.status, 204);
 
-    const result =
-      await agent.get(
-        `/api/v1/ats/${id}`
-      );
+  const result = await agent.get(`/api/v1/ats/${id}`);
 
-    assert.equal(
-      result.status,
-      404
-    );
-  }
-);
+  assert.equal(result.status, 404);
+});
+test("external PDF text analysis requires auth and CSRF, validates input and never persists history", async () => {
+  const route = "/api/v1/ats/analyze-document";
+  const payload = {
+    text: "Candidate\ncandidate@example.com\nSkills\nReact.js Node.js\nProjects\nEducation",
+    jobDescription: "React and Python",
+  };
+  assert.equal(
+    (await write(request(app).post(route)).send(payload)).status,
+    401,
+  );
+  const agent = await createUser();
+  assert.equal((await agent.post(route).send(payload)).status, 403);
+  const before = await models.ATSAnalysis.countDocuments();
+  const result = await write(agent.post(route)).send(payload);
+  assert.equal(result.status, 200);
+  assert.match(result.headers["cache-control"], /no-store/);
+  assert.equal(result.body.data.keywordScore, 50);
+  assert.equal(await models.ATSAnalysis.countDocuments(), before);
+  assert.equal(
+    (await write(agent.post(route)).send({ text: "x".repeat(40001) })).status,
+    400,
+  );
+});

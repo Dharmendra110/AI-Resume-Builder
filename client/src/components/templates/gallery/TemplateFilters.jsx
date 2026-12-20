@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { Search, X } from "lucide-react";
 
 import { TEMPLATE_CATEGORIES } from "../../../constants/templates.js";
@@ -70,4 +71,4 @@ const TemplateFilters = ({
   );
 };
 
-export default TemplateFilters;
+export default memo(TemplateFilters);

@@ -1,82 +1,27 @@
-import useResume from "./useResume.js";
+import { useMemo } from "react";
+import { FORM_LIMITS } from "../constants/formOptions.js";
+import { useEditorSection, useEditorCommands } from "./useEditorState.js";
 
-import {
-  FORM_LIMITS,
-} from "../constants/formOptions.js";
-
-const useSectionItems = (section) => {
-  const {
-    resume,
-    addSectionItem,
-    updateSectionItem,
-    deleteSectionItem,
-    reorderSectionItems,
-  } = useResume();
-
-  const items = Array.isArray(resume[section])
-    ? resume[section]
-    : [];
-
-  const limit =
-    FORM_LIMITS[section] ?? 20;
-
+export default function useSectionItems(section) {
+  const items = useEditorSection(section);
+  const commands = useEditorCommands();
+  const limit = FORM_LIMITS[section] ?? 20;
   const canAdd = items.length < limit;
 
-  const add = (values = {}) => {
-    if (!canAdd) return null;
-
-    return addSectionItem(
-      section,
-      values
-    );
-  };
-
-  const update = (id, changes) => {
-    updateSectionItem(
-      section,
-      id,
-      changes
-    );
-  };
-
-  const remove = (id) => {
-    deleteSectionItem(
-      section,
-      id
-    );
-  };
-
-  const moveUp = (index) => {
-    if (index <= 0) return;
-
-    reorderSectionItems(
-      section,
-      index,
-      index - 1
-    );
-  };
-
-  const moveDown = (index) => {
-    if (index >= items.length - 1) return;
-
-    reorderSectionItems(
-      section,
-      index,
-      index + 1
-    );
-  };
-
-  return {
-    items,
-    limit,
-    canAdd,
-
-    add,
-    update,
-    remove,
-    moveUp,
-    moveDown,
-  };
-};
-
-export default useSectionItems;
+  return useMemo(
+    () => ({
+      items,
+      limit,
+      canAdd,
+      // The command also checks the latest count, not just this render.
+      add: (values = {}) => commands.addSectionItem(section, values),
+      update: (id, changes) => commands.updateSectionItem(section, id, changes),
+      remove: (id) => commands.deleteSectionItem(section, id),
+      moveUp: (index) =>
+        commands.reorderSectionItems(section, index, index - 1),
+      moveDown: (index) =>
+        commands.reorderSectionItems(section, index, index + 1),
+    }),
+    [items, limit, canAdd, commands, section],
+  );
+}

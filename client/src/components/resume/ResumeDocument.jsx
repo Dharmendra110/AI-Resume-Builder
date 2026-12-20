@@ -1,59 +1,39 @@
-import {
-  sanitizeCustomization,
-} from "../../utils/customizationUtils.js";
+import { useMemo } from "react";
 
-const getDocumentStyles = (
-  customization
-) => {
-  const settings =
-    sanitizeCustomization(
-      customization
-    );
+import { sanitizeCustomization } from "../../utils/customizationUtils.js";
+
+const getDocumentStyles = (customization) => {
+  const settings = sanitizeCustomization(customization);
 
   return {
-    "--resume-font-family":
-      `"${settings.fontFamily}", Arial, sans-serif`,
+    "--resume-font-family": `"${settings.fontFamily}", Arial, sans-serif`,
 
-    "--resume-font-size":
-      `${settings.fontSize}pt`,
+    "--resume-font-size": `${settings.fontSize}pt`,
 
-    "--resume-accent":
-      settings.accentColor,
+    "--resume-accent": settings.accentColor,
 
-    "--resume-line-height":
-      settings.lineHeight,
+    "--resume-line-height": settings.lineHeight,
 
-    "--resume-section-spacing":
-      `${settings.sectionSpacing}pt`,
+    "--resume-section-spacing": `${settings.sectionSpacing}pt`,
 
-    "--resume-page-margin":
-      `${settings.pageMargin}mm`,
+    "--resume-page-margin": `${settings.pageMargin}mm`,
   };
 };
 
-const ResumeDocument = ({
-  resume,
-  variant = "classic",
-  children,
-}) => {
-  const styles =
-    getDocumentStyles(
-      resume.customization
-    );
+const ResumeDocument = ({ resume, variant = "classic", children }) => {
+  const styles = useMemo(
+    () => getDocumentStyles(resume.customization),
+    [resume.customization],
+  );
 
   return (
     <article
       className={`resume-document resume-${variant}`}
-
       data-resume-document=""
-
       style={styles}
-
       aria-label="Resume document"
     >
-
       {children}
-
     </article>
   );
 };

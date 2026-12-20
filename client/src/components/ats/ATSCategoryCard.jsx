@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 
 import { CheckCircle2, AlertCircle, ChevronDown } from "lucide-react";
 
@@ -90,4 +90,4 @@ const ATSCategoryCard = ({ category }) => {
   );
 };
 
-export default ATSCategoryCard;
+export default memo(ATSCategoryCard);

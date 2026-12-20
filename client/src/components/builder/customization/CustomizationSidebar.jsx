@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { ChevronRight, SlidersHorizontal } from "lucide-react";
 
 import { CUSTOMIZATION_SECTIONS } from "../../../constants/customizationSections.js";
@@ -65,4 +66,4 @@ const CustomizationSidebar = ({ activeSection, onSelect }) => {
   );
 };
 
-export default CustomizationSidebar;
+export default memo(CustomizationSidebar);

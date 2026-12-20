@@ -1,6 +1,4 @@
-import {
-  useState,
-} from "react";
+import { useState } from "react";
 
 import {
   CheckCircle2,
@@ -15,15 +13,11 @@ import ConfirmDialog from "../../common/ConfirmDialog.jsx";
 
 import CustomizationSection from "./CustomizationSection.jsx";
 
-import useCustomization from "../../../hooks/useCustomization.js";
+import { useTemplateSettings } from "../../../hooks/useCustomizationSelectors.js";
 
-import {
-  TEMPLATES,
-} from "../../../constants/templates.js";
+import { TEMPLATES } from "../../../constants/templates.js";
 
-const TemplateSettings = ({
-  onBrowseTemplates,
-}) => {
+const TemplateSettings = ({ onBrowseTemplates }) => {
   const {
     selectedTemplate,
 
@@ -32,45 +26,36 @@ const TemplateSettings = ({
     applyTemplateColor,
 
     resetCustomization,
-  } = useCustomization();
+  } = useTemplateSettings();
 
-  const [confirmReset, setConfirmReset] =
-    useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
 
   return (
     <div className="space-y-5">
-
       <CustomizationSection
         title="Choose Template"
         description="Switch designs without changing your resume information."
       >
-
         <div className="grid grid-cols-1 gap-2 @min-[480px]:grid-cols-2">
-
           {TEMPLATES.map((template) => {
-            const active =
-              selectedTemplate.id === template.id;
+            const active = selectedTemplate.id === template.id;
 
             return (
               <button
                 key={template.id}
                 type="button"
                 aria-pressed={active}
-                onClick={() =>
-                  setTemplate(template.id)
-                }
+                onClick={() => setTemplate(template.id)}
                 className={`flex min-w-0 items-center gap-3 rounded-xl border p-3 text-left transition-colors ${
                   active
                     ? "border-indigo-500 bg-indigo-50"
                     : "border-slate-200 hover:border-indigo-300"
                 }`}
               >
-
                 <div
                   className="flex size-9 shrink-0 items-center justify-center rounded-lg text-white"
                   style={{
-                    backgroundColor:
-                      template.accentColor,
+                    backgroundColor: template.accentColor,
                   }}
                 >
                   <LayoutTemplate size={18} />
@@ -86,11 +71,9 @@ const TemplateSettings = ({
                     className="shrink-0 text-indigo-600"
                   />
                 )}
-
               </button>
             );
           })}
-
         </div>
 
         <Button
@@ -101,14 +84,12 @@ const TemplateSettings = ({
         >
           Browse All Templates
         </Button>
-
       </CustomizationSection>
 
       <CustomizationSection
         title="Template Defaults"
         description="Use recommended settings for your current template."
       >
-
         <Button
           variant="secondary"
           fullWidth
@@ -121,13 +102,10 @@ const TemplateSettings = ({
         <Button
           variant="outline"
           fullWidth
-          onClick={() =>
-            setConfirmReset(true)
-          }
+          onClick={() => setConfirmReset(true)}
         >
           Apply Recommended Settings
         </Button>
-
       </CustomizationSection>
 
       {confirmReset && (
@@ -136,16 +114,13 @@ const TemplateSettings = ({
           title="Apply Recommended Settings?"
           description="Your font, color and spacing settings will be reset to the selected template defaults. Resume content and section order will remain unchanged."
           confirmText="Apply Settings"
-          onClose={() =>
-            setConfirmReset(false)
-          }
+          onClose={() => setConfirmReset(false)}
           onConfirm={() => {
             resetCustomization();
             setConfirmReset(false);
           }}
         />
       )}
-
     </div>
   );
 };

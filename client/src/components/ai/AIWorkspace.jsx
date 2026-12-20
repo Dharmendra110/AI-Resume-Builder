@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import useCommittedCallback from "../../hooks/useCommittedCallback.js";
+import { memo, useState, useEffect } from "react";
 
 import { Sparkles, LoaderCircle, AlertCircle } from "lucide-react";
 import { FORM_LIMITS } from "../../constants/formOptions.js";
@@ -6,7 +7,10 @@ import Modal from "../common/Modal.jsx";
 
 import Button from "../common/Button.jsx";
 
-import useResume from "../../hooks/useResume.js";
+import {
+  useEditorResume,
+  useEditorCommands,
+} from "../../hooks/useEditorState.js";
 
 import useAITask from "../../hooks/useAITask.js";
 
@@ -26,6 +30,8 @@ import JobAnalysisResult from "./JobAnalysisResult.jsx";
 
 import AIProviderBadge from "./AIProviderBadge.jsx";
 
+const EMPTY_ITEMS = Object.freeze([]);
+
 const DEFAULT_OPTIONS = {
   targetRole: "",
 
@@ -44,7 +50,8 @@ const AIWorkspace = ({
   initialTask = "generate_summary",
   initialOptions = {},
 }) => {
-  const { resume, addSkill, applyAISuggestions } = useResume();
+  const resume = useEditorResume();
+  const { addSkill, applyAISuggestions } = useEditorCommands();
 
   const ai = useAITask();
 
@@ -217,6 +224,15 @@ const AIWorkspace = ({
     "tailor_resume",
   ].includes(result?.task);
 
+  const onTaskChange = useCommittedCallback(changeTask);
+  const onOptionChange = useCommittedCallback(changeOption);
+  const onApply = useCommittedCallback(handleApply);
+  const onAddSkill = useCommittedCallback(handleAddSkill);
+  const items =
+    task === "generate_bullets"
+      ? (resume[options.section] ?? EMPTY_ITEMS)
+      : EMPTY_ITEMS;
+
   return (
     <Modal
       open={open}
@@ -228,16 +244,16 @@ const AIWorkspace = ({
       <div className="space-y-6">
         <AITaskSelector
           selected={task}
-          onChange={changeTask}
+          onChange={onTaskChange}
           disabled={ai.loading}
         />
 
         <AITaskForm
           task={task}
-          resume={resume}
+          items={items}
           options={options}
           providers={providers}
-          onChange={changeOption}
+          onChange={onOptionChange}
           disabled={ai.loading}
         />
 
@@ -343,7 +359,7 @@ const AIWorkspace = ({
                 key={reviewKey}
                 resume={resume}
                 suggestions={result.suggestions}
-                onApply={handleApply}
+                onApply={onApply}
               />
             )}
 
@@ -351,7 +367,8 @@ const AIWorkspace = ({
               <AISkillSuggestions
                 key={reviewKey}
                 suggestions={result.suggestions}
-                onAddSkill={handleAddSkill}
+                resume={resume}
+                onAddSkill={onAddSkill}
               />
             )}
 
@@ -387,4 +404,4 @@ const AIWorkspace = ({
   );
 };
 
-export default AIWorkspace;
+export default memo(AIWorkspace);

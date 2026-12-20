@@ -1,38 +1,69 @@
-import { useEffect } from "react";
+import { useLayoutEffect, useRef } from "react";
 
-import { paginateResumeDOM } from "../utils/domPagination.js";
+import {
+  isPageFitting,
+  paginateResumeDOMAsync,
+} from "../utils/domPagination.js";
 
-import { waitForResumeFonts } from "../utils/fontUtils.js";
+import { getFontGeneration, waitForResumeFonts } from "../utils/fontUtils.js";
+
+import { nextPaginationFrame } from "../utils/paginationScheduler.js";
 
 import { sanitizeCustomization } from "../utils/customizationUtils.js";
 
+import { measureAsync } from "../performance/performanceMonitor.js";
+
+const PAGINATION_DEBOUNCE_MS = 120;
+
 const usePaginatedResume = ({
   resume,
-
   sourceRef,
-
   stageRef,
-
   outputRef,
-
   onStatusChange,
 }) => {
-  useEffect(() => {
+  // Only the most recent completed document
+  // is cached, per mounted preview.
+
+  const lastResult = useRef(null);
+
+  useLayoutEffect(() => {
     const sourceWrapper = sourceRef.current;
 
     const stage = stageRef.current;
 
     const output = outputRef.current;
 
-    if (!sourceWrapper || !stage || !output) {
-      return;
-    }
+    if (!sourceWrapper || !stage || !output) return;
 
     const controller = new AbortController();
 
     const { signal } = controller;
 
+    const win = output.ownerDocument.defaultView;
+
     const settings = sanitizeCustomization(resume.customization);
+
+    const started = win.performance.now();
+
+    let fontRestarts = 0;
+
+    // ==========================================
+    // RESUME ISOLATION
+    // ==========================================
+
+    // Never expose a previous resume's pages
+    // when switching documents.
+
+    if (lastResult.current?.id !== resume.id) {
+      output.replaceChildren();
+
+      lastResult.current = null;
+    }
+
+    // ==========================================
+    // PUBLISH PAGINATION STATUS
+    // ==========================================
 
     function publish(status, pageCount = 0, error = "") {
       if (signal.aborted) return;
@@ -43,28 +74,29 @@ const usePaginatedResume = ({
 
       onStatusChange({
         resume,
-
         status,
-
         pageCount,
-
         error,
       });
     }
 
+    // ==========================================
+    // PREPARE RESUME PAGES
+    // ==========================================
+
     async function preparePages() {
-      publish("preparing");
-
-      output.replaceChildren();
-
-      stage.replaceChildren();
-
       try {
         const source = sourceWrapper.querySelector("[data-resume-document]");
 
         if (!source) {
           throw new Error("Resume renderer is unavailable.");
         }
+
+        // ==========================================
+        // WAIT FOR RESUME FONTS
+        // ==========================================
+
+        const fontStarted = win.performance.now();
 
         await waitForResumeFonts(
           source.ownerDocument,
@@ -76,9 +108,49 @@ const usePaginatedResume = ({
           { signal },
         );
 
-        signal.throwIfAborted();
+        await nextPaginationFrame(win, signal);
 
-        const pages = paginateResumeDOM(source, stage);
+        const fontMs = win.performance.now() - fontStarted;
+
+        const layoutStarted = win.performance.now();
+
+        // ==========================================
+        // PAGINATION CACHE
+        // ==========================================
+
+        const markup = source.outerHTML;
+
+        const generation = getFontGeneration(source.ownerDocument);
+
+        const previous = lastResult.current;
+
+        const visiblePages = [...output.children];
+
+        // Metadata-only updates can reuse
+        // already verified page nodes.
+        //
+        // On hidden previews or geometry/font
+        // changes, measure again.
+
+        const reused =
+          previous?.markup === markup &&
+          previous.generation === generation &&
+          previous.pixelRatio === win.devicePixelRatio &&
+          visiblePages.length === previous.pageCount &&
+          visiblePages.length > 0 &&
+          visiblePages.every(isPageFitting);
+
+        // ==========================================
+        // DOM PAGINATION + PERFORMANCE MONITORING
+        // ==========================================
+
+        const pages = reused
+          ? visiblePages
+          : await measureAsync(
+              "pagination:dom",
+
+              () => paginateResumeDOMAsync(source, stage, { signal }),
+            );
 
         signal.throwIfAborted();
 
@@ -86,20 +158,83 @@ const usePaginatedResume = ({
           throw new Error("No resume pages were generated.");
         }
 
-        const fragment = output.ownerDocument.createDocumentFragment();
+        // ==========================================
+        // FONT GENERATION VERIFICATION
+        // ==========================================
 
-        pages.forEach((page, index) => {
-          page.dataset.pageNumber = String(index + 1);
+        // Never publish mixed font metrics
+        // from an interrupted measurement.
 
-          page.setAttribute(
-            "aria-label",
-            `Resume page ${index + 1} of ${pages.length}`,
-          );
+        if (getFontGeneration(source.ownerDocument) !== generation) {
+          stage.replaceChildren();
 
-          fragment.appendChild(page);
-        });
+          if (++fontRestarts > 2) {
+            throw new Error(
+              "Resume fonts changed repeatedly. Please try again.",
+            );
+          }
 
-        output.replaceChildren(fragment);
+          timerId = win.setTimeout(preparePages, PAGINATION_DEBOUNCE_MS);
+
+          return;
+        }
+
+        // ==========================================
+        // PUBLISH PHYSICAL RESUME PAGES
+        // ==========================================
+
+        if (!reused) {
+          const fragment = output.ownerDocument.createDocumentFragment();
+
+          pages.forEach((page, index) => {
+            page.dataset.pageNumber = String(index + 1);
+
+            page.setAttribute(
+              "aria-label",
+              `Resume page ${index + 1} of ${pages.length}`,
+            );
+
+            fragment.appendChild(page);
+          });
+
+          output.replaceChildren(fragment);
+        }
+
+        // ==========================================
+        // UPDATE PAGINATION CACHE
+        // ==========================================
+
+        lastResult.current = {
+          id: resume.id,
+
+          markup,
+
+          generation,
+
+          pixelRatio: win.devicePixelRatio,
+
+          pageCount: pages.length,
+        };
+
+        // ==========================================
+        // BROWSER PERFORMANCE DIAGNOSTICS
+        // ==========================================
+
+        output.dataset.paginationLayoutMs = String(
+          win.performance.now() - layoutStarted,
+        );
+
+        output.dataset.paginationFontMs = String(fontMs);
+
+        output.dataset.paginationTotalMs = String(
+          win.performance.now() - started,
+        );
+
+        output.dataset.paginationCacheHit = String(reused);
+
+        // ==========================================
+        // PAGINATION COMPLETED
+        // ==========================================
 
         publish("ready", pages.length);
       } catch (error) {
@@ -109,30 +244,48 @@ const usePaginatedResume = ({
 
         stage.replaceChildren();
 
-        publish(
-          "error",
-          0,
+        lastResult.current = null;
 
-          error.message || "Unable to paginate resume.",
-        );
+        publish("error", 0, error.message || "Unable to paginate resume.");
       }
     }
 
-    // Avoid re-running expensive DOM
-    // pagination after every keystroke.
+    // ==========================================
+    // RESET PREVIOUS DIAGNOSTICS
+    // ==========================================
 
-    const timerId = setTimeout(preparePages, 120);
+    delete output.dataset.paginationLayoutMs;
+
+    delete output.dataset.paginationFontMs;
+
+    delete output.dataset.paginationTotalMs;
+
+    delete output.dataset.paginationCacheHit;
+
+    // Mark stale synchronously before paint,
+    // but keep the last preview visible.
+    //
+    // Export checks the exact canonical
+    // resume reference AND readiness.
 
     publish("preparing");
+
+    // ==========================================
+    // DEBOUNCED PAGINATION
+    // ==========================================
+
+    let timerId = win.setTimeout(preparePages, PAGINATION_DEBOUNCE_MS);
+
+    // ==========================================
+    // CLEANUP
+    // ==========================================
 
     return () => {
       controller.abort();
 
-      clearTimeout(timerId);
+      win.clearTimeout(timerId);
 
       stage.replaceChildren();
-
-      output.replaceChildren();
 
       output.dataset.paginationStatus = "preparing";
 
