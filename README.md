@@ -12,7 +12,45 @@ Built with React, Redux Toolkit, Express, MongoDB, Google Gemini and Ollama.
 
 **Repository:** [Dharmendra110/AI-Resume-Builder](https://github.com/Dharmendra110/AI-Resume-Builder)
 
-**Live demo:** Production deployment pending. Add the verified frontend URL here after deployment.
+## Live Application
+
+- Frontend: https://ai-resume-builder-dharm-dev.vercel.app/
+
+- Backend API: https://ai-resume-builder-mfny.onrender.com/
+
+- API Health: https://ai-resume-builder-mfny.onrender.com/api/v1/health
+
+- Database: MongoDB Atlas
+
+- AI Providers: Google Gemini and Ollama Cloud
+
+- Repository: https://github.com/Dharmendra110/AI-Resume-Builder
+
+## Application Screenshots
+
+### Landing Page
+
+![Landing Page](docs/screenshots/landing-page.png)
+
+### Resume Dashboard
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+### Resume Builder
+
+![Resume Builder](docs/screenshots/resume-builder.png)
+
+### AI Workspace
+
+![AI Workspace](docs/screenshots/ai-workspace.png)
+
+### ATS Analyzer
+
+![ATS Analyzer](docs/screenshots/ats-analyzer.png)
+
+### External PDF Analyzer
+
+![External PDF Analyzer](docs/screenshots/external-pdf-analyzer.png)
 
 ## Table of contents
 
